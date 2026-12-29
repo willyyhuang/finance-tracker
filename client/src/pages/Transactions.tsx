@@ -18,6 +18,7 @@ export function Transactions() {
   const [search, setSearch] = useState('');
   const [type, setType] = useState<EntryType | 'all'>('all');
   const [category, setCategory] = useState('');
+  const [year, setYear] = useState('');
   const [month, setMonth] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const [selected, setSelected] = useState<Transaction | null>(null);
@@ -25,10 +26,14 @@ export function Transactions() {
 
   const names = new Map(data.categories.map(c => [c.id, c.name]));
   const needle = search.trim().toLowerCase();
+  const dates = data.transactions.map(t => t.date);
+  const years = [...new Set([...dates.map(d => d.slice(0, 4)), ...(year ? [year] : [])])].sort().reverse();
+  const allMonths = [...new Set([...dates.map(d => d.slice(0, 7)), ...(month ? [month] : [])])]
+    .filter(m => m.startsWith(year)).sort().reverse();
   const matches = data.transactions.filter(t =>
     (type === 'all' || t.type === type)
     && (!category || t.categoryId === category)
-    && (!month || t.date.startsWith(month))
+    && t.date.startsWith(month || year)
     && (!needle || `${t.source ?? ''} ${t.note ?? ''} ${names.get(t.categoryId) ?? ''}`.toLowerCase().includes(needle)))
     .sort(newestFirst);
   const shown = matches.slice(0, limit);
@@ -52,7 +57,14 @@ export function Transactions() {
           <option value="">All categories</option>
           {data.categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <input type="month" aria-label="Month filter" value={month} onChange={e => setMonth(e.target.value)} />
+        <select aria-label="Year filter" value={year} onChange={e => { setYear(e.target.value); setMonth(''); }}>
+          <option value="">All years</option>
+          {years.map(y => <option key={y}>{y}</option>)}
+        </select>
+        <select aria-label="Month filter" value={month} onChange={e => setMonth(e.target.value)}>
+          <option value="">All months</option>
+          {allMonths.map(m => <option key={m} value={m}>{monthHeading(m)}</option>)}
+        </select>
       </div>
 
       <p className="summary-line">

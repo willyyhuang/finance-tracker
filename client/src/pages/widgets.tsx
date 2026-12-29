@@ -12,6 +12,8 @@ import { TransactionList } from '../ui/TransactionList';
 
 interface Props { widget: Widget; period: Period }
 
+const MAX_ROWS = 50;
+
 function useScoped({ widget, period }: Props, fallback: Range = 'period') {
   const store = useStore();
   const span = rangeSpan(widget.config.range ?? fallback, period);
@@ -25,6 +27,16 @@ function useTrend(props: Props) {
   const last = span.to === '9999-12-31' ? periodSpan(props.period).to : span.to;
   const months = monthsBetween({ from: first, to: last });
   return { months, rows: byMonth(scoped, months), labels: months.map(formatMonth), baseCurrency, scoped };
+}
+
+function useExpand<T>(items: T[], initial: number) {
+  const [expanded, setExpanded] = useState(false);
+  const toggle = items.length > initial && (
+    <button type="button" className="more" onClick={() => setExpanded(!expanded)}>
+      {expanded ? 'Show less' : `Show more (${Math.min(items.length, MAX_ROWS) - initial})`}
+    </button>
+  );
+  return { shown: items.slice(0, expanded ? MAX_ROWS : initial), toggle };
 }
 
 function Summary({ period }: Props) {
@@ -87,13 +99,14 @@ function Breakdown(props: Props) {
   const rows = ofType(scoped, type);
   const groups = groupTotals(rows, t => t.categoryId);
   const total = sum(rows);
+  const { shown, toggle } = useExpand(groups, 7);
   if (!total) return <Empty title={`No ${type === 'income' ? 'income' : 'expenses'} in this range`} />;
   return (
     <div className="breakdown">
       <Donut label={type === 'income' ? 'earned' : 'spent'} total={formatCompact(total, baseCurrency)}
         slices={groups.map(g => ({ key: g.key, value: g.total, color: categories.get(g.key)?.color ?? '#94a3b8' }))} />
       <ul className="keyed">
-        {groups.slice(0, 7).map(g => (
+        {shown.map(g => (
           <li key={g.key}>
             <Dot color={categories.get(g.key)?.color} />
             <span className="truncate">{categories.get(g.key)?.name ?? 'Unknown'}</span>
@@ -101,6 +114,7 @@ function Breakdown(props: Props) {
             <span className="money">{formatMoney(g.total, baseCurrency)}</span>
           </li>
         ))}
+        {toggle && <li>{toggle}</li>}
       </ul>
     </div>
   );
@@ -129,11 +143,12 @@ function CategoryTrend(props: Props) {
 
 function Ranked({ rows }: { rows: { key: string; label: string; detail: string; value: number }[] }) {
   const { baseCurrency } = useStore();
+  const { shown, toggle } = useExpand(rows, 6);
   if (!rows.length) return <Empty title="Nothing in this range" />;
   const max = Math.max(...rows.map(r => r.value));
   return (
     <ul className="ranked">
-      {rows.map(r => (
+      {shown.map(r => (
         <li key={r.key}>
           <div className="row between">
             <span className="truncate">{r.label} <small>{r.detail}</small></span>
@@ -142,6 +157,7 @@ function Ranked({ rows }: { rows: { key: string; label: string; detail: string; 
           <Progress ratio={r.value / max} />
         </li>
       ))}
+      {toggle && <li>{toggle}</li>}
     </ul>
   );
 }
@@ -149,13 +165,17 @@ function Ranked({ rows }: { rows: { key: string; label: string; detail: string; 
 function TopMerchants(props: Props) {
   const { scoped } = useScoped(props);
   const groups = groupTotals(ofType(scoped, 'expense').filter(t => t.source), t => t.source!.trim());
-  return <Ranked rows={groups.slice(0, 6).map(g => ({ key: g.key, label: g.key, detail: `×${g.count}`, value: g.total }))} />;
+  const total = groups.reduce((s, g) => s + g.total, 0);
+  return <Ranked rows={groups.map(g => ({
+    key: g.key, label: g.key, value: g.total,
+    detail: `×${g.count} · ${Math.round((g.total / total) * 100)}%`,
+  }))} />;
 }
 
 function Biggest(props: Props) {
   const { scoped, data } = useScoped(props);
   const names = new Map(data.categories.map(c => [c.id, c.name]));
-  const rows = ofType(scoped, 'expense').sort((a, b) => b.baseAmount - a.baseAmount).slice(0, 5);
+  const rows = ofType(scoped, 'expense').sort((a, b) => b.baseAmount - a.baseAmount);
   return <Ranked rows={rows.map(t => ({
     key: t.id, label: t.source || names.get(t.categoryId) || 'Unknown', detail: formatDay(t.date), value: t.baseAmount,
   }))} />;
@@ -251,11 +271,12 @@ function Budgets({ period }: Props) {
 
 function Upcoming() {
   const { data, baseCurrency } = useStore();
-  const rows = data.recurring.filter(r => r.active).sort((a, b) => a.nextDate.localeCompare(b.nextDate)).slice(0, 6);
+  const rows = data.recurring.filter(r => r.active).sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+  const { shown, toggle } = useExpand(rows, 6);
   if (!rows.length) return <Empty title="No recurring entries"><a href="#/recurring">Add one</a></Empty>;
   return (
     <ul className="keyed">
-      {rows.map(r => {
+      {shown.map(r => {
         const category = data.categories.find(c => c.id === r.categoryId);
         return (
           <li key={r.id}>
@@ -266,14 +287,16 @@ function Upcoming() {
           </li>
         );
       })}
+      {toggle && <li>{toggle}</li>}
     </ul>
   );
 }
 
 function Recent() {
   const { data } = useStore();
+  const { shown, toggle } = useExpand([...data.transactions].sort(newestFirst), 6);
   if (!data.transactions.length) return <Empty title="No transactions yet" />;
-  return <TransactionList transactions={[...data.transactions].sort(newestFirst).slice(0, 6)} />;
+  return <><TransactionList transactions={shown} />{toggle}</>;
 }
 
 const QuickAdd = () => <TransactionForm keepOpen />;

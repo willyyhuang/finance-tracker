@@ -156,6 +156,7 @@ kbd { font: 500 0.7rem ui-monospace, monospace; border: 1px solid currentColor; 
 .keyed { display: flex; flex-direction: column; gap: 0.55rem; }
 .keyed li { display: flex; align-items: center; gap: 0.55rem; font-size: 0.9rem; }
 .keyed li > .truncate { flex: 1; }
+.more { align-self: flex-start; padding: 0; background: none; border: 0; color: var(--accent); font-size: 0.85rem; font-weight: 550; }
 .dot { width: 9px; height: 9px; flex: none; }
 .ranked { display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.9rem; }
 .ranked li { display: flex; flex-direction: column; gap: 0.35rem; }
@@ -184,7 +185,7 @@ kbd { font: 500 0.7rem ui-monospace, monospace; border: 1px solid currentColor; 
 .list-end small { font-weight: 400; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
-.filters > select, .filters > input { width: auto; }
+.filters > select { width: auto; }
 .search { position: relative; flex: 1; min-width: 12rem; }
 .search svg { position: absolute; left: 0.75rem; top: 0.75rem; color: var(--muted); }
 .search input { padding-left: 2.3rem; }
@@ -257,6 +258,6 @@ details.warning { display: block; }
   .breakdown { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .breakdown .donut { width: 10rem; }
   .breakdown .keyed { width: 100%; }
-  .filters > select, .filters > input { flex: 1; }
+  .filters > select { flex: 1; }
   .filters > .segmented { width: 100%; }
 }
