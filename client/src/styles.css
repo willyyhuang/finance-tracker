@@ -47,6 +47,13 @@ input:disabled, select:disabled { opacity: 0.55; }
 select.compact { width: auto; height: 2rem; font-size: 0.85rem; align-self: flex-start; }
 .field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
 .field > span { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+.combo { position: relative; }
+.combo-list { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 6; max-height: 12rem; overflow: auto; padding: 0.3rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 30px rgb(0 0 0 / 0.14); }
+.combo-list li { display: flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.6rem; border-radius: 8px; font-size: 0.9rem; cursor: pointer; }
+.combo-list li .truncate { flex: 1; }
+.combo-list li:hover, .combo-list li.active { background: var(--soft); }
+.combo-list li.create { color: var(--accent); font-weight: 550; }
+.combo-list li.hint { color: var(--muted); cursor: default; }
 .check { display: flex; align-items: center; gap: 0.5rem; }
 .check input { width: auto; height: auto; }
 

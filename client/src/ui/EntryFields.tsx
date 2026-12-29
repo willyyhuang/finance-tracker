@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useStore } from '../data/store';
 import { toInput, toMinor, parseNumber } from '../lib/money';
 import type { Entry, EntryType } from '../lib/types';
+import { CategoryPicker } from './CategoryPicker';
 import { CurrencySelect, Field, Segmented, TYPE_OPTIONS } from './controls';
 
 export function useEntryDraft(initial?: Partial<Entry>) {
@@ -51,11 +52,7 @@ export function EntryFields({ draft, set, categories, categoryId, foreign, autoF
         </Field>
       )}
       <div className="grid-2">
-        <Field label="Category">
-          <select value={categoryId} onChange={e => set({ categoryId: e.target.value })} required>
-            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </Field>
+        <CategoryPicker type={draft.type} value={categoryId} categories={categories} onChange={id => set({ categoryId: id })} />
         <Field label={draft.type === 'income' ? 'Payer' : 'Merchant'}>
           <input list="sources" maxLength={200} value={draft.source} onChange={e => set({ source: e.target.value })} />
           <datalist id="sources">{sources.map(s => <option key={s} value={s} />)}</datalist>

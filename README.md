@@ -70,6 +70,7 @@ From now on, sign in with your passkey only. Cognito requires passwords to stay 
 |---|---|
 | Add an entry | Press `N` or select **Add** |
 | Rearrange the dashboard | Select the sliders button at the top right of **Overview** |
+| Add a category | Type a new name in the **Category** box, or use **Categories**, then **New** |
 | Set a budget | **Categories**, then select an expense category |
 | Repeat an entry | **Recurring**, then **New** |
 | Import a CSV | **Transactions**, then **Import** |

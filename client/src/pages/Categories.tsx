@@ -3,9 +3,7 @@ import { Archive, ArchiveRestore, Plus } from 'lucide-react';
 import { newItem, useStore } from '../data/store';
 import { formatMoney, parseNumber, toInput, toMinor } from '../lib/money';
 import type { Budget, Category, EntryType } from '../lib/types';
-import { Dot, Field, Modal, PageHeader, Segmented, TYPE_OPTIONS } from '../ui/controls';
-
-const PALETTE = ['#6366f1', '#8b5cf6', '#ec4899', '#ef4444', '#f2994a', '#eab308', '#22a06b', '#14b8a6', '#0ea5e9', '#94a3b8'];
+import { Dot, Field, Modal, PALETTE, PageHeader, Segmented, TYPE_OPTIONS } from '../ui/controls';
 
 export function Categories() {
   const { data, baseCurrency } = useStore();

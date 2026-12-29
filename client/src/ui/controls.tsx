@@ -35,6 +35,8 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   );
 }
 
+export const PALETTE = ['#6366f1', '#8b5cf6', '#ec4899', '#ef4444', '#f2994a', '#eab308', '#22a06b', '#14b8a6', '#0ea5e9', '#94a3b8'];
+
 export const TYPE_OPTIONS: [EntryType, string][] = [['expense', 'Expense'], ['income', 'Income']];
 
 export function CurrencySelect({ value, onChange, disabled }: {
