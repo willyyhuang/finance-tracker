@@ -2,13 +2,57 @@
 
 A private income and expense tracker that runs in your own AWS account. You sign in with a passkey, and your data stays in your account.
 
+![Overview dashboard with totals, charts, a spending calendar, a trip summary, budgets and cashback](docs/screenshots/overview.png)
+
+## Demo
+All screenshots use made-up data.
+
+### Make the dashboard yours
+Add, remove, reorder and resize widgets. Each can be ¼, ½ or full width.
+
+![Customizing the dashboard](docs/screenshots/customize.png)
+
+### See what you spent on any day
+Point at or tap a day in the spending calendar, or a slice of the category chart.
+
+![Calendar day showing its transactions](docs/screenshots/calendar.png)
+
+### Add an entry in seconds
+Press `N`. Add a cashback rate and the app works out the amount.
+
+![Adding an expense with cashback](docs/screenshots/add.png)
+
+### Search, filter and edit in bulk
+| Transactions | Bulk edit |
+|---|---|
+| ![Transaction list with filters](docs/screenshots/transactions.png) | ![Several entries selected for editing](docs/screenshots/bulk-edit.png) |
+
+### Recurring entries and invites
+| Recurring | Admin |
+|---|---|
+| ![Recurring entries](docs/screenshots/recurring.png) | ![Admin page listing users](docs/screenshots/admin.png) |
+
+### On your phone
+| Overview | Transactions | Quick add |
+|---|---|---|
+| ![Overview on a phone](docs/screenshots/phone-overview.png) | ![Transactions on a phone](docs/screenshots/phone-transactions.png) | ![Adding an entry on a phone](docs/screenshots/phone-add.png) |
+
+### Dark mode
+The app follows your device's light or dark setting.
+
+![Overview in dark mode](docs/screenshots/overview-dark.png)
+
 ## Features
 - Income and expenses, with custom categories and notes
 - Many currencies, totalled in one base currency
 - A dashboard you can rearrange, with charts by month and year
-- Monthly budgets, recurring entries and duplicate warnings
-- CSV import (including Notion exports), CSV export and JSON backup
-- Light and dark themes, installable on a phone
+- A spending calendar, and a spotlight on chosen categories such as a trip
+- Monthly budgets, cashback tracking and duplicate warnings
+- Weekly, bi-weekly, monthly and yearly recurring entries
+- Search, filters and bulk editing
+- CSV import (including Notion exports) that flags gaps for you to fix, CSV export and JSON backup
+- Passkey sign-in, with an admin page to invite others
+- Your choice of date format, light and dark themes, installable on a phone
 
 ## Before you start
 You need:
@@ -99,9 +143,10 @@ After deploying this page for the first time, sign out and back in to see it. Al
 ## Update
 ```sh
 git pull
-(cd client && npm install && npm run build)
-(cd infra && npm install && npx cdk deploy)
+./deploy.sh
 ```
+`deploy.sh` installs packages, builds the app, synthesizes the stack and deploys it. It passes any options on to `cdk deploy`. It does not run `cdk bootstrap`, so do the first setup with the steps above.
+
 Your `infra/config.ts` and data are kept.
 
 ## Custom domain (optional)
