@@ -1,7 +1,8 @@
-import { Check, Repeat } from 'lucide-react';
+import { Check, Repeat, TriangleAlert } from 'lucide-react';
 import { useStore } from '../data/store';
 import { formatDay, formatMonth } from '../lib/dates';
 import { formatMoney } from '../lib/money';
+import { describeMissing } from '../lib/review';
 import { cashbackOf } from '../lib/stats';
 import type { Transaction } from '../lib/types';
 import { Money } from './controls';
@@ -28,14 +29,15 @@ export function TransactionList({ transactions, onSelect, checked }: {
               </svg>
               <span className="list-main">
                 <span className="truncate">{t.source || category?.name || 'Unknown'}</span>
+                {t.missing && <small className="flag"><TriangleAlert size={12} /> {describeMissing(t.missing)}</small>}
                 <small className="truncate">
-                  {category?.name} · {formatDay(t.date)}{t.note ? ` · ${t.note}` : ''}
+                  {category?.name} · {t.date ? formatDay(t.date) : 'No date'}{t.note ? ` · ${t.note}` : ''}
                   {t.id.startsWith('r_') && <Repeat size={11} aria-label="Recurring" />}
                 </small>
               </span>
               <span className="list-end">
-                <Money type={t.type} minor={t.baseAmount} currency={baseCurrency} />
-                {t.currency !== baseCurrency && <small>{formatMoney(t.amount, t.currency)}</small>}
+                {t.baseAmount ? <Money type={t.type} minor={t.baseAmount} currency={baseCurrency} /> : <span className="money">—</span>}
+                {t.currency !== baseCurrency && !!t.amount && <small>{formatMoney(t.amount, t.currency)}</small>}
                 {!!cashbackOf(t) && <small className="positive">{formatMoney(cashbackOf(t), baseCurrency)} back</small>}
               </span>
             </button>

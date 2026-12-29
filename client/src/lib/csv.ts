@@ -1,5 +1,5 @@
 import { parseNumber, toInput, toMinor, currencies } from './money';
-import type { Category, EntryType, Transaction } from './types';
+import type { Category, EntryType, MissingField, Transaction } from './types';
 
 export function parseCsv(text: string) {
   const rows: string[][] = [];
@@ -99,34 +99,45 @@ export interface ImportRow extends Omit<Transaction, 'categoryId' | 'version' | 
 
 export interface ImportOptions { mapping: Mapping; baseCurrency: string; dateOrder: DateOrder; defaultType: EntryType }
 
-export function toImportRow(cells: string[], options: ImportOptions): ImportRow | string {
+export function toImportRow(cells: string[], options: ImportOptions): ImportRow {
   const { mapping, baseCurrency, dateOrder, defaultType } = options;
   const get = (field: Field) => {
     const index = mapping[field];
     return index === undefined ? '' : unescapeCell((cells[index] ?? '').trim());
   };
-  const date = parseDate(get('date'), dateOrder);
-  if (!date) return 'Unreadable date';
-  const value = parseNumber(get('amount'));
-  if (!value) return 'Missing or zero amount';
-  const currency = get('currency').toUpperCase() || baseCurrency;
-  if (!currencies.includes(currency)) return `Unknown currency ${currency}`;
+  const missing: MissingField[] = [];
+  const unread: string[] = [];
+  const flag = (field: MissingField, original = '') => {
+    missing.push(field);
+    if (original) unread.push(`Original ${field}: ${original}`);
+  };
+  const date = parseDate(get('date'), dateOrder) ?? '';
+  if (!date) flag('date', get('date'));
+  const value = parseNumber(get('amount')) || 0;
+  if (!value) flag('amount', get('amount'));
+  const currencyText = get('currency').toUpperCase() || baseCurrency;
+  const knownCurrency = currencies.includes(currencyText);
+  const currency = knownCurrency ? currencyText : baseCurrency;
+  if (!knownCurrency) flag('currency', get('currency'));
   const typeText = get('type').toLowerCase();
   const type: EntryType = typeText.startsWith('inc') ? 'income'
     : typeText.startsWith('exp') ? 'expense'
       : value < 0 ? 'expense' : defaultType;
   const amount = toMinor(Math.abs(value), currency);
-  const base = Math.abs(parseNumber(get('baseAmount')));
-  const baseAmount = currency === baseCurrency ? amount : base ? toMinor(base, baseCurrency) : 0;
-  if (!baseAmount) return `Missing ${baseCurrency} amount for a ${currency} row`;
+  const base = Math.abs(parseNumber(get('baseAmount'))) || 0;
+  const sameCurrency = knownCurrency && currency === baseCurrency;
+  const baseAmount = sameCurrency ? amount : toMinor(base, baseCurrency);
+  if (!baseAmount) flag('baseAmount');
   const category = get('category').replace(/\s*\(https?:\/\/[^)]*\)/g, '').split(',')[0].trim();
+  if (!category) flag('category');
   const id = /^[A-Za-z0-9_-]{1,80}$/.test(get('id')) ? get('id') : undefined;
   const rate = parseNumber(get('cashbackRate'));
   return {
     cashbackRate: type === 'expense' && rate > 0 && rate <= 100 ? rate : undefined,
     id, date, type, amount, currency, baseAmount,
+    missing: missing.length ? missing : undefined,
     category: category.slice(0, 60) || 'Uncategorized',
     source: get('source').slice(0, 200) || undefined,
-    note: get('note').slice(0, 2000) || undefined,
+    note: [get('note'), ...unread].filter(Boolean).join(' · ').slice(0, 2000) || undefined,
   };
 }

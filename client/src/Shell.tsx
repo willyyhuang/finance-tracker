@@ -58,7 +58,7 @@ const openDialog = (set: (v: boolean) => void) => () => set(true);
 
 export function Shell({ onSignOut }: { onSignOut: () => void }) {
   const { data, query, toasts } = useStore();
-  const path = useHashPath();
+  const [path, search = ''] = useHashPath().split('?');
   const online = useOnline();
   const [adding, setAdding] = useState(openFromUrl);
   const [open] = useState(() => openDialog(setAdding));
@@ -92,7 +92,7 @@ export function Shell({ onSignOut }: { onSignOut: () => void }) {
           </nav>
           <main className="content">
             {!online && <p className="offline"><WifiOff size={15} /> Offline. Showing saved data.</p>}
-            {path === 'transactions' ? <Transactions />
+            {path === 'transactions' ? <Transactions key={search} initialCategory={new URLSearchParams(search).get('category') ?? ''} />
               : path === 'recurring' ? <RecurringPage />
                 : path === 'categories' ? <Categories />
                   : path === 'settings' ? <SettingsPage onSignOut={onSignOut} />

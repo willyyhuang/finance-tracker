@@ -1,4 +1,4 @@
-import type { Frequency, Range } from './types';
+import type { DateFormat, Frequency, Range } from './types';
 
 export interface Period { unit: 'month' | 'year'; anchor: string }
 export interface Span { from: string; to: string }
@@ -65,8 +65,25 @@ export function monthsBetween({ from, to }: Span) {
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(undefined, { ...options, timeZone: 'UTC' }).format(toUtc(date));
 
-export const formatDay = (date: string) => format(date, { month: 'short', day: 'numeric' });
-export const formatDate = (date: string) => format(date, { month: 'short', day: 'numeric', year: 'numeric' });
+let dateFormat: DateFormat = 'auto';
+export const setDateFormat = (next: DateFormat = 'auto') => { dateFormat = next; };
+
+const named = (locale: string | undefined, date: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', ...options, timeZone: 'UTC' }).format(toUtc(date));
+const slashed = (...parts: string[]) => parts.join('/');
+
+const FORMATS: Record<DateFormat, { day: (date: string) => string; full: (date: string) => string }> = {
+  auto: { day: d => named(undefined, d, {}), full: d => named(undefined, d, { year: 'numeric' }) },
+  mdy: { day: d => named('en-US', d, {}), full: d => named('en-US', d, { year: 'numeric' }) },
+  dmy: { day: d => named('en-GB', d, {}), full: d => named('en-GB', d, { year: 'numeric' }) },
+  iso: { day: d => d.slice(5), full: d => d },
+  'mdy-num': { day: d => slashed(d.slice(5, 7), d.slice(8)), full: d => slashed(d.slice(5, 7), d.slice(8), d.slice(0, 4)) },
+  'dmy-num': { day: d => slashed(d.slice(8), d.slice(5, 7)), full: d => slashed(d.slice(8), d.slice(5, 7), d.slice(0, 4)) },
+};
+
+export const formatDay = (date: string) => FORMATS[dateFormat].day(date);
+export const formatDate = (date: string) => FORMATS[dateFormat].full(date);
+export const dateExample = (format: DateFormat, date: string) => FORMATS[format].full(date);
 export const formatMonth = (month: string) => format(`${month.slice(0, 7)}-01`, { month: 'short' });
 export const formatPeriod = ({ unit, anchor }: Period) =>
   unit === 'year' ? anchor.slice(0, 4) : format(anchor, { month: 'long', year: 'numeric' });

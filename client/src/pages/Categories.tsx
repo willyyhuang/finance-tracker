@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Archive, ArchiveRestore, Plus, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowRight, Plus, Trash2 } from 'lucide-react';
 import { newItem, useStore } from '../data/store';
 import { formatMoney, parseNumber, toInput, toMinor } from '../lib/money';
 import type { Budget, Category, EntryType } from '../lib/types';
@@ -12,6 +12,8 @@ export function Categories() {
   const categories = data.categories.filter(c => c.type === type)
     .sort((a, b) => Number(a.archived) - Number(b.archived) || a.name.localeCompare(b.name));
   const budgets = new Map(data.budgets.map(b => [b.id, b]));
+  const counts = new Map<string, number>();
+  for (const t of [...data.transactions, ...data.incomplete]) counts.set(t.categoryId, (counts.get(t.categoryId) ?? 0) + 1);
   return (
     <>
       <PageHeader title="Categories">
@@ -21,7 +23,7 @@ export function Categories() {
       <div className="card flush">
         <ul className="list">
           {categories.map(c => (
-            <li key={c.id}>
+            <li key={c.id} className="category-row">
               <button className={`list-row ${c.archived ? 'faded' : ''}`} onClick={() => setEditing(c)}>
                 <Dot color={c.color} />
                 <span className="list-main"><span className="truncate">{c.name}</span></span>
@@ -29,6 +31,9 @@ export function Categories() {
                   {c.archived ? 'Archived' : budgets.has(c.id) ? `${formatMoney(budgets.get(c.id)!.amount, baseCurrency)} / month` : ''}
                 </small>
               </button>
+              <a className="view-link" href={`#/transactions?category=${c.id}`} aria-label={`View ${c.name} transactions`} title="View transactions">
+                {counts.get(c.id) ?? 0} <ArrowRight size={15} />
+              </a>
             </li>
           ))}
         </ul>
@@ -46,7 +51,7 @@ function CategoryDialog({ category, type, onClose }: { category?: Category; type
   const [limit, setLimit] = useState(budget ? toInput(budget.amount, baseCurrency) : '');
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const used = !!category && [...data.transactions, ...data.recurring].some(e => e.categoryId === category.id);
+  const used = !!category && [...data.transactions, ...data.incomplete, ...data.recurring].some(e => e.categoryId === category.id);
 
   async function destroy() {
     if (!confirming) return setConfirming(true);

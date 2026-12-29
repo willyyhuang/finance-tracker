@@ -41,11 +41,12 @@ describe('csv', () => {
     expect(toImportRow(row, { mapping: guessMapping(header), baseCurrency: 'CAD', dateOrder: 'mdy', defaultType: 'income' }))
       .toMatchObject({ id: 'a', date: tx.date, amount: 1250, type: 'expense', category: 'Food', source: tx.source, note: tx.note, cashbackRate: 1.5 });
   });
-  it('reads Notion style rows and rejects foreign rows without a base amount', () => {
+  it('reads Notion style rows and flags missing required data', () => {
     expect(parseDate('December 28, 2026', 'mdy')).toBe('2026-12-28');
     expect(parseDate('31/02/2026', 'dmy')).toBeUndefined();
     const options = { mapping: { date: 0, amount: 1, currency: 2 }, baseCurrency: 'CAD', dateOrder: 'mdy' as const, defaultType: 'expense' as const };
-    expect(toImportRow(['2026-01-01', '100', 'USD'], options)).toContain('Missing CAD amount');
+    expect(toImportRow(['2026-01-01', '100', 'USD'], options)).toMatchObject({ baseAmount: 0, missing: ['baseAmount', 'category'] });
+    expect(toImportRow(['soon', '', ''], options)).toMatchObject({ date: '', amount: 0, note: 'Original date: soon' });
   });
 });
 

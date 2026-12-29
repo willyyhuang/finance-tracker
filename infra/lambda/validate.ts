@@ -1,4 +1,4 @@
-type Check = (v: unknown) => boolean;
+type Check = (v: unknown, body?: any) => boolean;
 
 const str = (max: number): Check => v => typeof v === 'string' && v.length <= max;
 const optional = (check: Check): Check => v => v === undefined || check(v);
@@ -13,6 +13,11 @@ const currency = matches(/^[A-Z]{3}$/);
 const type = oneOf('income', 'expense');
 export const isId = matches(/^[A-Za-z0-9_-]{1,80}$/);
 
+const MISSING = ['date', 'amount', 'baseAmount', 'currency', 'category'];
+const missing: Check = v => Array.isArray(v) && v.length <= MISSING.length && v.every(f => MISSING.includes(f));
+const orMissing = (name: string, check: Check, placeholder: unknown): Check => (v, body) =>
+  Array.isArray(body?.missing) && body.missing.includes(name) ? v === placeholder : check(v);
+
 const widget: Check = v => {
   const w = v as Record<string, unknown>;
   return !!w && typeof w === 'object' && isId(w.id) && str(40)(w.type) && oneOf('quarter', 'half', 'full')(w.size)
@@ -25,7 +30,16 @@ const entry = {
 };
 
 export const schemas = {
-  tx: { prefix: 'TX#', deletable: true, fields: { ...entry, date } },
+  tx: {
+    prefix: 'TX#', deletable: true,
+    fields: {
+      ...entry,
+      date: orMissing('date', date, ''),
+      amount: orMissing('amount', cents, 0),
+      baseAmount: orMissing('baseAmount', cents, 0),
+      missing: optional(missing),
+    },
+  },
   category: {
     prefix: 'CAT#', deletable: true,
     fields: { name: str(60), type, color: matches(/^#[0-9a-fA-F]{6}$/), archived: bool },
@@ -37,7 +51,7 @@ export const schemas = {
   budget: { prefix: 'BUD#', deletable: true, fields: { amount: cents } },
   settings: {
     prefix: 'SETTINGS', deletable: false,
-    fields: { baseCurrency: currency, timezone: str(60), schemaVersion: oneOf(1) },
+    fields: { baseCurrency: currency, timezone: str(60), schemaVersion: oneOf(1), dateFormat: optional(oneOf('auto', 'mdy', 'dmy', 'iso', 'mdy-num', 'dmy-num')) },
   },
   dashboard: {
     prefix: 'DASHBOARD', deletable: false,
@@ -54,7 +68,7 @@ export function pick(kind: Kind, body: unknown): Record<string, unknown> | undef
   const item: Record<string, unknown> = {};
   for (const [name, check] of Object.entries(schemas[kind].fields)) {
     const value = (body as Record<string, unknown>)[name];
-    if (!(check as Check)(value)) return;
+    if (!(check as Check)(value, body)) return;
     item[name] = value;
   }
   return item;

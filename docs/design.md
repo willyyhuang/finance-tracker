@@ -54,6 +54,7 @@ One table. Every item has `PK = USER#<cognito sub>`.
 | categoryId | string | Points to a category |
 | source | string | Merchant or payer |
 | note | string | Optional |
+| missing | string[] | Set by import: `date`, `amount`, `baseAmount`, `currency`, `category`. A listed date is `''` and a listed amount is `0` |
 | cashbackRate | number | Optional percent, expenses only. The amount is `baseAmount` × rate, rounded |
 | createdAt, updatedAt | string | ISO timestamps |
 | version | number | Blocks stale edits |
@@ -64,7 +65,7 @@ One table. Every item has `PK = USER#<cognito sub>`.
 
 **Budget:** `amount`, a monthly limit in the base currency
 
-**Settings:** `baseCurrency`, `timezone`, `schemaVersion`. Lock the base currency once transactions exist.
+**Settings:** `baseCurrency`, `timezone`, `dateFormat`, `schemaVersion`. Lock the base currency once transactions exist.
 
 **Dashboard:** `version`, `widgets[]`, where each widget has `id`, `type`, `size` (`quarter`, `half` or `full`) and `config`. Array order is display order.
 

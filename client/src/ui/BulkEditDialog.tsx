@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { useStore } from '../data/store';
 import { parseNumber } from '../lib/money';
+import { stillMissing } from '../lib/review';
 import type { Transaction } from '../lib/types';
 import { CategoryPicker } from './CategoryPicker';
 import { Field, Modal } from './controls';
@@ -37,6 +38,7 @@ export function BulkEditDialog({ transactions, onDone, onClose }: {
     setProgress(0);
     const updated = transactions.map(t => ({
       ...t, ...changes,
+      missing: stillMissing(t.missing, changes),
       ...(changesRate && t.type === 'expense' && { cashbackRate: rate || undefined }),
     }));
     onDone(await saveTransactions(updated, setProgress));

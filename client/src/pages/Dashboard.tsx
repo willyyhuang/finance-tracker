@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, Plus, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, Plus, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
 import { useStore } from '../data/store';
 import { Period, formatPeriod, shiftPeriod } from '../lib/dates';
 import { ulid } from '../lib/id';
@@ -72,6 +72,12 @@ export function Dashboard() {
               <SlidersHorizontal size={17} />
             </button>}
       </PageHeader>
+
+      {!!data.incomplete.length && (
+        <a className="notice" href="#/transactions">
+          <TriangleAlert size={15} /> {data.incomplete.length} {data.incomplete.length === 1 ? 'entry needs' : 'entries need'} fixing and {data.incomplete.length === 1 ? 'is' : 'are'} left out of totals
+        </a>
+      )}
 
       {editing && (
         <div className="add-bar">

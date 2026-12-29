@@ -1,6 +1,8 @@
 export type EntryType = 'income' | 'expense';
 export type Frequency = 'weekly' | 'biweekly' | 'monthly' | 'yearly';
 export type WidgetSize = 'quarter' | 'half' | 'full';
+export type MissingField = 'date' | 'amount' | 'baseAmount' | 'currency' | 'category';
+export type DateFormat = 'auto' | 'mdy' | 'dmy' | 'iso' | 'mdy-num' | 'dmy-num';
 export type Range = 'period' | 'last6' | 'last12' | 'year' | 'all';
 
 export interface Meta { id: string; version: number; createdAt?: string; updatedAt?: string }
@@ -16,16 +18,17 @@ export interface Entry {
   note?: string;
 }
 
-export interface Transaction extends Entry, Meta { date: string }
+export interface Transaction extends Entry, Meta { date: string; missing?: MissingField[] }
 export interface Category extends Meta { name: string; type: EntryType; color: string; archived: boolean }
 export interface Recurring extends Entry, Meta { frequency: Frequency; startDate: string; nextDate: string; active: boolean }
 export interface Budget extends Meta { amount: number }
-export interface Settings extends Meta { baseCurrency: string; timezone: string; schemaVersion: 1 }
+export interface Settings extends Meta { baseCurrency: string; timezone: string; schemaVersion: 1; dateFormat?: DateFormat }
 export interface Widget { id: string; type: string; size: WidgetSize; config: { range?: Range; type?: EntryType; categoryIds?: string[] } }
 export interface Dashboard extends Meta { widgets: Widget[] }
 
 export interface Data {
   transactions: Transaction[];
+  incomplete: Transaction[];
   categories: Category[];
   recurring: Recurring[];
   budgets: Budget[];

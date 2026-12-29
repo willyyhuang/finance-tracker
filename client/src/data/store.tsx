@@ -1,7 +1,8 @@
 import { ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { addDays, firstOccurrenceFrom, today } from '../lib/dates';
+import { addDays, firstOccurrenceFrom, setDateFormat, today } from '../lib/dates';
 import { ulid } from '../lib/id';
+import { isIncomplete } from '../lib/review';
 import type { Api, Category, Data, Kind, RawItem, Recurring, Settings, Transaction } from '../lib/types';
 
 const KEY = ['items'];
@@ -14,8 +15,10 @@ const EDIT_BATCH_MS = 600;
 
 export function toData(items: RawItem[]): Data {
   const of = <T,>(kind: Kind) => items.filter(i => i.SK.startsWith(PREFIXES[kind])) as unknown as T[];
+  const transactions = of<Transaction>('tx');
   return {
-    transactions: of('tx'), categories: of('category'), recurring: of('recurring'), budgets: of('budget'),
+    transactions: transactions.filter(t => !isIncomplete(t)), incomplete: transactions.filter(isIncomplete),
+    categories: of('category'), recurring: of('recurring'), budgets: of('budget'),
     settings: of<Data['settings']>('settings')[0], dashboard: of<Data['dashboard']>('dashboard')[0],
   };
 }
@@ -35,6 +38,7 @@ function useStoreValue(api: Api) {
   const client = useQueryClient();
   const query = useQuery({ queryKey: KEY, queryFn: api.list });
   const data = useMemo(() => toData(query.data ?? []), [query.data]);
+  setDateFormat(data.settings?.dateFormat);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const notify = useCallback((text: string, isError = false) => {

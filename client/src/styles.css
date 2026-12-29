@@ -217,6 +217,20 @@ kbd { font: 500 0.7rem ui-monospace, monospace; border: 1px solid currentColor; 
 
 .filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
 .filters > select { width: auto; }
+.search-select { width: 13rem; }
+.search-select input { padding-right: 2rem; text-overflow: ellipsis; }
+.search-select > svg { position: absolute; right: 0.7rem; top: 0.8rem; color: var(--muted); pointer-events: none; }
+.search-select .combo-list { max-height: 18rem; }
+.sticky-head { position: sticky; top: 0; z-index: 4; margin-top: -2rem; padding-top: 2rem; background: var(--bg); box-shadow: -2px 0 0 var(--bg), 2px 0 0 var(--bg); }
+.sticky-head .summary-line { margin: 0; padding-bottom: 0.9rem; }
+.flag { display: flex; align-items: center; gap: 0.3rem; color: var(--warn); }
+.month h2.flag { color: var(--warn); }
+.list-main > .flag { font-weight: 500; }
+.notice { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; padding: 0.7rem 0.9rem; font-size: 0.85rem; color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); background: color-mix(in srgb, var(--warn) 8%, var(--surface)); border-radius: 12px; }
+.category-row { display: flex; align-items: center; }
+.category-row .list-row { flex: 1; min-width: 0; }
+.view-link { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.35rem; flex: none; min-width: 3.5rem; padding: 0.65rem 0.75rem; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; border-radius: 10px; }
+.view-link:hover { color: var(--accent); background: var(--soft); }
 .search { position: relative; flex: 1; min-width: 12rem; }
 .search svg { position: absolute; left: 0.75rem; top: 0.75rem; color: var(--muted); }
 .search input { padding-left: 2.3rem; }
@@ -328,5 +342,9 @@ details.warning { display: block; }
   .breakdown .donut-wrap { width: 10rem; }
   .breakdown .keyed { width: 100%; }
   .filters > select { flex: 1; }
+  .search-select { width: 100%; }
+  .sticky-head { display: contents; }
+  .sticky-head .page-header { position: sticky; top: 0; z-index: 4; margin: -1.25rem -1rem 0.75rem; padding: 1.25rem 1rem 0.75rem; background: var(--bg); }
+  .sticky-head .summary-line { margin-bottom: 1.25rem; padding: 0; }
   .filters > .segmented { width: 100%; }
 }

@@ -77,6 +77,8 @@ From now on, sign in with your passkey only. Cognito requires passwords to stay 
 | See a day's entries | Point at or tap a day in the **Spending calendar** box |
 | Remove a category | **Categories**, then select it. **Delete** shows if nothing uses it. Otherwise **Archive** it |
 | Track a trip or project | Give it its own category. In **Customize**, add **Category spotlight** and pick it |
+| See a category's transactions | **Categories**, then the number next to it |
+| Change how dates look | **Settings**, then **Date format** |
 | Set a budget | **Categories**, then select an expense category |
 | Repeat an entry | **Recurring**, then **New** |
 | Import a CSV | **Transactions**, then **Import** |
@@ -85,7 +87,8 @@ From now on, sign in with your passkey only. Cognito requires passwords to stay 
 
 Good to know:
 - Recurring entries are added when you open the app on or after their due date.
-- Imported rows in a foreign currency need a column with the base-currency amount.
+- Imported rows that miss a date, amount, currency or category are flagged under **Needs fixing** on **Transactions**. Entries with no date or amount are left out of totals until fixed.
+- Imported rows in a foreign currency need a column with the base-currency amount, or they are flagged.
 - The JSON file is a copy of your data. The app cannot restore from it; CSV is the only import format.
 
 ## Update

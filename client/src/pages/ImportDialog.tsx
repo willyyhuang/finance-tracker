@@ -3,6 +3,7 @@ import { FileUp } from 'lucide-react';
 import { newItem, useStore } from '../data/store';
 import { DateOrder, FIELDS, Field as CsvField, ImportRow, Mapping, guessMapping, parseCsv, toImportRow } from '../lib/csv';
 import { ulid } from '../lib/id';
+import { describeMissing, isIncomplete } from '../lib/review';
 import { findDuplicate } from '../lib/stats';
 import type { Category, EntryType, Transaction } from '../lib/types';
 import { Field, Modal, Segmented, TYPE_OPTIONS } from '../ui/controls';
@@ -18,7 +19,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   const { data, baseCurrency, save, importTransactions, notify } = useStore();
   const [rows, setRows] = useState<string[][]>([]);
   const [mapping, setMapping] = useState<Mapping>({});
-  const [dateOrder, setDateOrder] = useState<DateOrder>('mdy');
+  const [dateOrder, setDateOrder] = useState<DateOrder>(data.settings?.dateFormat?.startsWith('dmy') ? 'dmy' : 'mdy');
   const [defaultType, setDefaultType] = useState<EntryType>('expense');
   const [skipDuplicates, setSkipDuplicates] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -33,12 +34,13 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   }
 
   const results = body.map(cells => toImportRow(cells, { mapping, baseCurrency, dateOrder, defaultType }));
-  const valid = results.filter((r): r is ImportRow => typeof r !== 'string');
-  const errors = results.flatMap((r, i) => typeof r === 'string' ? [`Row ${i + 2}: ${r}`] : []);
-  const ids = new Set(data.transactions.map(t => t.id));
-  const isDuplicate = (r: ImportRow) => (r.id && ids.has(r.id)) || !!findDuplicate(data.transactions, { ...r, categoryId: '' });
-  const duplicates = valid.filter(isDuplicate);
-  const selected = skipDuplicates ? valid.filter(r => !isDuplicate(r)) : valid.filter(r => !r.id || !ids.has(r.id));
+  const ids = new Set([...data.transactions, ...data.incomplete].map(t => t.id));
+  const isDuplicate = (r: ImportRow) => (!!r.id && ids.has(r.id))
+    || (!isIncomplete(r) && !!findDuplicate(data.transactions, { ...r, categoryId: '' }));
+  const duplicates = results.filter(isDuplicate);
+  const selected = skipDuplicates ? results.filter(r => !isDuplicate(r)) : results.filter(r => !r.id || !ids.has(r.id));
+  const flagged = selected.filter(r => r.missing);
+  const problems = results.flatMap((r, i) => r.missing && selected.includes(r) ? [`Row ${i + 2}: ${describeMissing(r.missing)}`] : []);
 
   async function createCategories() {
     const known = new Map(data.categories.map(c => [key(c.type, c.name), c.id]));
@@ -59,7 +61,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
       ({ ...row, id: id ?? ulid(), categoryId: categories.get(key(row.type, category))! } as Transaction)));
     setBusy(false);
     if (created === undefined) return;
-    notify(`Imported ${created} ${created === 1 ? 'transaction' : 'transactions'}`);
+    notify(`Imported ${created} ${created === 1 ? 'transaction' : 'transactions'}${flagged.length ? `. ${flagged.length} to fix` : ''}`);
     onClose();
   }
 
@@ -99,10 +101,10 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
                 Skip {duplicates.length} likely duplicates
               </label>
             )}
-            {!!errors.length && (
+            {!!problems.length && (
               <details className="warning">
-                <summary>{errors.length} {errors.length === 1 ? 'row' : 'rows'} will be skipped</summary>
-                <ul>{errors.slice(0, 50).map(e => <li key={e}>{e}</li>)}</ul>
+                <summary>{problems.length} {problems.length === 1 ? 'row' : 'rows'} will be flagged for fixing</summary>
+                <ul>{problems.slice(0, 50).map(e => <li key={e}>{e}</li>)}</ul>
               </details>
             )}
           </>
