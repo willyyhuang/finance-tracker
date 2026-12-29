@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeftRight, LayoutDashboard, Plus, Repeat, Settings as SettingsIcon, Shapes, Wallet, WifiOff } from 'lucide-react';
+import { ArrowLeftRight, LayoutDashboard, Plus, Repeat, Settings as SettingsIcon, Shapes, Users, Wallet, WifiOff } from 'lucide-react';
 import { useStore } from './data/store';
+import { AdminPage } from './pages/AdminPage';
 import { Categories } from './pages/Categories';
 import { Dashboard } from './pages/Dashboard';
 import { RecurringPage } from './pages/RecurringPage';
@@ -16,6 +17,8 @@ const PAGES = [
   { path: 'categories', label: 'Categories', icon: Shapes },
   { path: 'settings', label: 'Settings', icon: SettingsIcon },
 ];
+
+const ADMIN_PAGE = { path: 'admin', label: 'Admin', icon: Users };
 
 const currentPath = () => location.hash.replace(/^#\/?/, '');
 
@@ -57,7 +60,8 @@ const openFromUrl = () => new URLSearchParams(location.search).has('add');
 const openDialog = (set: (v: boolean) => void) => () => set(true);
 
 export function Shell({ onSignOut }: { onSignOut: () => void }) {
-  const { data, query, toasts } = useStore();
+  const { data, query, toasts, isAdmin } = useStore();
+  const pages = isAdmin ? [...PAGES, ADMIN_PAGE] : PAGES;
   const [path, search = ''] = useHashPath().split('?');
   const online = useOnline();
   const [adding, setAdding] = useState(openFromUrl);
@@ -86,7 +90,7 @@ export function Shell({ onSignOut }: { onSignOut: () => void }) {
           <nav className="sidebar" aria-label="Main">
             <div className="brand"><span className="logo"><Wallet size={17} /></span> Finance</div>
             <button className="button primary add" onClick={open}><Plus size={16} /> Add <kbd>N</kbd></button>
-            {PAGES.map(({ path: p, label, icon: Icon }) => (
+            {pages.map(({ path: p, label, icon: Icon }) => (
               <a key={p} href={`#/${p}`} aria-current={p === path ? 'page' : undefined}><Icon size={18} /><span>{label}</span></a>
             ))}
           </nav>
@@ -95,6 +99,7 @@ export function Shell({ onSignOut }: { onSignOut: () => void }) {
             {path === 'transactions' ? <Transactions key={search} initialCategory={new URLSearchParams(search).get('category') ?? ''} />
               : path === 'recurring' ? <RecurringPage />
                 : path === 'categories' ? <Categories />
+                  : path === 'admin' && isAdmin ? <AdminPage />
                   : path === 'settings' ? <SettingsPage onSignOut={onSignOut} />
                     : <Dashboard />}
           </main>

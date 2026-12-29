@@ -80,7 +80,7 @@ export class FinanceStack extends Stack {
       removalPolicy: RemovalPolicy.RETAIN,
     });
     const client = userPool.addClient('Web', { authFlows: { user: true, userSrp: true } });
-    new cognito.CfnUserPoolUser(this, 'Admin', {
+    const admin = new cognito.CfnUserPoolUser(this, 'Admin', {
       userPoolId: userPool.userPoolId,
       username: config.adminEmail,
       userAttributes: [
@@ -88,6 +88,14 @@ export class FinanceStack extends Stack {
         { name: 'email_verified', value: 'true' },
       ],
     });
+
+    const adminGroup = 'admins';
+    const group = new cognito.CfnUserPoolGroup(this, 'Admins', { userPoolId: userPool.userPoolId, groupName: adminGroup });
+    const membership = new cognito.CfnUserPoolUserToGroupAttachment(this, 'AdminMembership', {
+      userPoolId: userPool.userPoolId, groupName: adminGroup, username: config.adminEmail,
+    });
+    membership.addDependency(group);
+    membership.addDependency(admin);
 
     const fn = new NodejsFunction(this, 'ApiFn', {
       entry: path.join(__dirname, '../lambda/handler.ts'),
@@ -112,6 +120,19 @@ export class FinanceStack extends Stack {
     api.addRoutes({ path: '/items', methods: [GET], integration, authorizer });
     api.addRoutes({ path: '/items/{kind}/{id}', methods: [PUT, DELETE], integration, authorizer });
     api.addRoutes({ path: '/import', methods: [POST], integration, authorizer });
+
+    const adminFn = new NodejsFunction(this, 'AdminFn', {
+      entry: path.join(__dirname, '../lambda/admin.ts'),
+      runtime: Runtime.NODEJS_24_X,
+      environment: { USER_POOL_ID: userPool.userPoolId, ADMIN_GROUP: adminGroup },
+      timeout: Duration.seconds(15),
+      logGroup: new logs.LogGroup(this, 'AdminLogs', { retention: logs.RetentionDays.ONE_MONTH }),
+    });
+    userPool.grant(adminFn, 'cognito-idp:ListUsers', 'cognito-idp:AdminCreateUser');
+    api.addRoutes({
+      path: '/admin/users', methods: [GET, POST], authorizer,
+      integration: new HttpLambdaIntegration('AdminInt', adminFn),
+    });
     const stage = api.defaultStage!.node.defaultChild as apigw.CfnStage;
     stage.defaultRouteSettings = { throttlingRateLimit: 20, throttlingBurstLimit: 60 };
 

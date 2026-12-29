@@ -227,6 +227,12 @@ kbd { font: 500 0.7rem ui-monospace, monospace; border: 1px solid currentColor; 
 .month h2.flag { color: var(--warn); }
 .list-main > .flag { font-weight: 500; }
 .notice { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; padding: 0.7rem 0.9rem; font-size: 0.85rem; color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); background: color-mix(in srgb, var(--warn) 8%, var(--surface)); border-radius: 12px; }
+.badge { flex: none; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 550; border-radius: 99px; background: var(--soft); color: var(--muted); }
+.badge.ok { background: color-mix(in srgb, var(--positive) 14%, transparent); color: var(--positive); }
+.badge.pending { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+.user-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.75rem; min-height: 3.4rem; }
+.invite { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
+.invite .button { flex: none; }
 .category-row { display: flex; align-items: center; }
 .category-row .list-row { flex: 1; min-width: 0; }
 .view-link { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.35rem; flex: none; min-width: 3.5rem; padding: 0.65rem 0.75rem; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; border-radius: 10px; }
@@ -326,7 +332,7 @@ details.warning { display: block; }
     background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(12px);
   }
   .brand, .sidebar .add { display: none; }
-  .sidebar a { flex-direction: column; gap: 0.15rem; padding: 0.3rem 0.4rem; font-size: 0.68rem; }
+  .sidebar a { min-width: 0; flex: 1; align-items: center; flex-direction: column; gap: 0.15rem; padding: 0.3rem 0.4rem; font-size: 0.68rem; }
   .sidebar a[aria-current="page"] { color: var(--accent); background: none; }
   .content { padding: 1.25rem 1rem 9rem; }
   .fab { display: grid; place-items: center; position: fixed; right: 1rem; bottom: calc(4.75rem + env(safe-area-inset-bottom)); width: 3.4rem; height: 3.4rem; border: 0; border-radius: 18px; background: var(--accent); color: var(--on-accent); box-shadow: 0 10px 24px rgb(79 70 229 / 0.35); z-index: 5; }

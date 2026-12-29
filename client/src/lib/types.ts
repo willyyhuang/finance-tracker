@@ -39,7 +39,12 @@ export interface Data {
 export type Kind = 'tx' | 'category' | 'recurring' | 'budget' | 'settings' | 'dashboard';
 export type RawItem = Meta & { SK: string } & Record<string, unknown>;
 
+export interface User { email: string; status: string; enabled: boolean; createdAt?: string }
+
 export interface Api {
+  isAdmin(): Promise<boolean>;
+  listUsers(): Promise<User[]>;
+  inviteUser(email: string, resend?: boolean): Promise<void>;
   list(): Promise<RawItem[]>;
   put(kind: Kind, item: { id: string }): Promise<RawItem>;
   remove(kind: Kind, id: string): Promise<void>;

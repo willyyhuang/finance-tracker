@@ -1,7 +1,7 @@
 # Finance Tracker: Design Notes
 
 ## Goal
-A self-deployed income and expense tracker to replace Notion. Each person deploys their own AWS stack. Audience: people comfortable with a terminal.
+A self-deployed income and expense tracker to replace Notion. Each person deploys their own AWS stack, and can invite others to it. Audience: people comfortable with a terminal.
 
 ## Decisions
 - AWS with CDK (TypeScript), React front end
@@ -78,6 +78,7 @@ One table. Every item has `PK = USER#<cognito sub>`.
 
 **Cognito**
 - Public sign-up off; deployer's user created from their email
+- That user is in the `admins` group and can invite others from the **Admin** page (`GET|POST /admin/users`, a separate Lambda that can only list and create users)
 - Passkey sign-in, no MFA codes; a temporary password is used once for setup
 - `RETAIN` and deletion protection (data is keyed by the user's `sub`)
 

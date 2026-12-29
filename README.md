@@ -91,6 +91,11 @@ Good to know:
 - Imported rows in a foreign currency need a column with the base-currency amount, or they are flagged.
 - The JSON file is a copy of your data. The app cannot restore from it; CSV is the only import format.
 
+## Add other users
+The person whose email is `adminEmail` in `infra/config.ts` gets an **Admin** page. Enter an email there and select **Invite**. The new user gets a temporary password and follows **Sign in for the first time**. Each user sees only their own data.
+
+After deploying this page for the first time, sign out and back in to see it. All users share your AWS account and bill, and you can read their data in that account.
+
 ## Update
 ```sh
 git pull

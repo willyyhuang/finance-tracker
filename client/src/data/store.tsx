@@ -37,6 +37,7 @@ interface Toast { id: number; text: string; isError: boolean }
 function useStoreValue(api: Api) {
   const client = useQueryClient();
   const query = useQuery({ queryKey: KEY, queryFn: api.list });
+  const isAdmin = useQuery({ queryKey: ['admin'], queryFn: api.isAdmin }).data ?? false;
   const data = useMemo(() => toData(query.data ?? []), [query.data]);
   setDateFormat(data.settings?.dateFormat);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -120,7 +121,7 @@ function useStoreValue(api: Api) {
   const currentDate = today(data.settings?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
 
   return {
-    data, query, toasts, today: currentDate, baseCurrency: data.settings?.baseCurrency ?? 'USD',
+    api, isAdmin, data, query, toasts, today: currentDate, baseCurrency: data.settings?.baseCurrency ?? 'USD',
     notify, save, remove, importTransactions, saveTransactions, setUp, put: api.put, merge,
   };
 }
