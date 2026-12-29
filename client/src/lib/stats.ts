@@ -1,0 +1,45 @@
+import type { Span } from './dates';
+import type { Entry, EntryType, Transaction } from './types';
+
+export const within = (txs: Transaction[], { from, to }: Span) => txs.filter(t => t.date >= from && t.date <= to);
+export const sum = (txs: Transaction[]) => txs.reduce((total, t) => total + t.baseAmount, 0);
+export const ofType = (txs: Transaction[], type: EntryType) => txs.filter(t => t.type === type);
+
+export function totals(txs: Transaction[]) {
+  const income = sum(ofType(txs, 'income'));
+  const expense = sum(ofType(txs, 'expense'));
+  return { income, expense, net: income - expense, savingRate: income ? (income - expense) / income : null };
+}
+
+export const byMonth = (txs: Transaction[], months: string[]) =>
+  months.map(month => ({ month, ...totals(txs.filter(t => t.date.startsWith(month))) }));
+
+export function groupTotals(txs: Transaction[], key: (t: Transaction) => string) {
+  const groups = new Map<string, { key: string; total: number; count: number }>();
+  for (const t of txs) {
+    const k = key(t);
+    const group = groups.get(k) ?? { key: k, total: 0, count: 0 };
+    group.total += t.baseAmount;
+    group.count += 1;
+    groups.set(k, group);
+  }
+  return [...groups.values()].sort((a, b) => b.total - a.total);
+}
+
+export const newestFirst = (a: Transaction, b: Transaction) =>
+  b.date.localeCompare(a.date) || (b.createdAt ?? '').localeCompare(a.createdAt ?? '');
+
+export function cumulativeByDay(txs: Transaction[], month: string, days: number) {
+  let running = 0;
+  return Array.from({ length: days }, (_, i) => {
+    const date = `${month}-${String(i + 1).padStart(2, '0')}`;
+    running += sum(txs.filter(t => t.date === date));
+    return running;
+  });
+}
+
+const normalize = (s?: string) => (s ?? '').trim().toLowerCase();
+
+export const findDuplicate = (txs: Transaction[], entry: Entry & { date: string; id?: string }) => txs.find(t =>
+  t.id !== entry.id && t.date === entry.date && t.type === entry.type && t.amount === entry.amount
+  && t.currency === entry.currency && normalize(t.source) === normalize(entry.source));

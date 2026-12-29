@@ -1,0 +1,132 @@
+# Finance Tracker
+
+A private income and expense tracker that runs in your own AWS account. You sign in with a passkey, and your data stays in your account.
+
+## Features
+- Income and expenses, with custom categories and notes
+- Many currencies, totalled in one base currency
+- A dashboard you can rearrange, with charts by month and year
+- Monthly budgets, recurring entries and duplicate warnings
+- CSV import (including Notion exports), CSV export and JSON backup
+- Light and dark themes, installable on a phone
+
+## Before you start
+You need:
+- **An AWS account.** AWS may charge you. The app can email you a budget alert, but the alert does not stop spending.
+- **[AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)**, signed in. This command must print your account:
+  ```sh
+  aws sts get-caller-identity
+  ```
+- **[Node.js](https://nodejs.org) 22.12 or newer.** Check with `node -v`.
+- **A browser and device that support passkeys.**
+
+## Set up
+Run all commands from the project folder.
+
+### 1. Get the code
+```sh
+git clone <your-repo-url> finance-tracker
+cd finance-tracker
+```
+
+### 2. Add your settings
+```sh
+cp infra/config.example.ts infra/config.ts
+```
+Edit `infra/config.ts`. Git ignores this file.
+
+| Setting | Meaning | Example |
+|---|---|---|
+| `region` | AWS region to deploy to | `ca-central-1` |
+| `adminEmail` | Your sign-in email (required) | `me@mail.com` |
+| `monthlyBudgetUsd` | You get an email at 80% of this amount | `5` |
+| `domain` | Your own web address (optional) | `undefined` |
+
+### 3. Build the app
+```sh
+(cd client && npm install && npm run build)
+```
+
+### 4. Deploy to AWS
+```sh
+(cd infra && npm install && npx cdk bootstrap && npx cdk deploy)
+```
+`bootstrap` is only needed once per account and region. When asked to approve changes, type `y`. When it finishes, note these outputs:
+- `AppUrl`: the address of your app
+- `UserPoolId`: needed if you lose your passkey
+
+### 5. Sign in for the first time
+1. Find the email with your temporary password. It expires after 7 days.
+2. Open `AppUrl`.
+3. Enter your email.
+4. Open **First-time setup**, enter the temporary password and select **Continue**.
+5. Select **Create passkey**.
+6. Choose your base currency and time zone. The base currency locks after your first transaction.
+
+From now on, sign in with your passkey only. Cognito requires passwords to stay enabled, so the app replaces yours with a random one that nobody sees.
+
+## Using the app
+| To do this | Do this |
+|---|---|
+| Add an entry | Press `N` or select **Add** |
+| Rearrange the dashboard | Select the sliders button at the top right of **Overview** |
+| Set a budget | **Categories**, then select an expense category |
+| Repeat an entry | **Recurring**, then **New** |
+| Import a CSV | **Transactions**, then **Import** |
+| Back up everything | **Settings**, then **Everything (JSON)** |
+| Install on a phone | Use your browser's **Add to Home Screen** or **Install** option |
+
+Good to know:
+- Recurring entries are added when you open the app on or after their due date.
+- Imported rows in a foreign currency need a column with the base-currency amount.
+- The JSON file is a copy of your data. The app cannot restore from it; CSV is the only import format.
+
+## Update
+```sh
+git pull
+(cd client && npm install && npm run build)
+(cd infra && npm install && npx cdk deploy)
+```
+Your `infra/config.ts` and data are kept.
+
+## Custom domain (optional)
+1. In AWS Certificate Manager, create a certificate for your domain in `us-east-1`.
+2. In `infra/config.ts`, set:
+   ```ts
+   domain: { name: 'money.example.com', certificateArn: 'arn:aws:acm:us-east-1:...' } as { name: string; certificateArn: string } | undefined,
+   ```
+3. Run `(cd infra && npx cdk deploy)`.
+4. At your DNS provider, add a CNAME from your domain to the `CloudFrontDomain` output.
+
+Passkeys belong to one address. After changing it, follow **Lost passkey** below.
+
+## Lost passkey
+1. Set a new temporary password. It needs upper and lower case letters, a number and a symbol.
+   ```sh
+   aws cognito-idp admin-set-user-password --user-pool-id <UserPoolId> \
+     --username <email> --password '<temporary>' --no-permanent --region <region>
+   ```
+2. Repeat **Sign in for the first time**.
+3. Delete the old passkey from your password manager.
+
+The old passkey stays registered in Cognito until you remove it with the `DeleteWebAuthnCredential` API.
+
+## Uninstall
+```sh
+(cd infra && npx cdk destroy)
+```
+This keeps your database, user pool, website bucket and logs, so you do not lose data by mistake. To remove them, delete them in the AWS console. The database and user pool need deletion protection turned off first.
+
+## Development
+| Folder | Contents |
+|---|---|
+| `client/` | React app (Vite) |
+| `infra/` | AWS CDK stack and Lambda API |
+| `docs/` | [Design notes](docs/design.md) |
+
+```sh
+(cd client && npm test)            # unit tests
+(cd client && npm run build)       # type check and build
+(cd infra && npm run typecheck)    # type check the AWS code
+```
+Run `npm install` in each folder first. The type check needs `infra/config.ts`. Sign-in does not work on `localhost`, because passkeys are tied to the deployed address.

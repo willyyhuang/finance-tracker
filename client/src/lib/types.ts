@@ -1,0 +1,43 @@
+export type EntryType = 'income' | 'expense';
+export type Frequency = 'weekly' | 'monthly' | 'yearly';
+export type WidgetSize = 'half' | 'full';
+export type Range = 'period' | 'last6' | 'last12' | 'year' | 'all';
+
+export interface Meta { id: string; version: number; createdAt?: string; updatedAt?: string }
+
+export interface Entry {
+  type: EntryType;
+  amount: number;
+  currency: string;
+  baseAmount: number;
+  categoryId: string;
+  source?: string;
+  note?: string;
+}
+
+export interface Transaction extends Entry, Meta { date: string }
+export interface Category extends Meta { name: string; type: EntryType; color: string; archived: boolean }
+export interface Recurring extends Entry, Meta { frequency: Frequency; startDate: string; nextDate: string; active: boolean }
+export interface Budget extends Meta { amount: number }
+export interface Settings extends Meta { baseCurrency: string; timezone: string; schemaVersion: 1 }
+export interface Widget { id: string; type: string; size: WidgetSize; config: { range?: Range; type?: EntryType } }
+export interface Dashboard extends Meta { widgets: Widget[] }
+
+export interface Data {
+  transactions: Transaction[];
+  categories: Category[];
+  recurring: Recurring[];
+  budgets: Budget[];
+  settings?: Settings;
+  dashboard?: Dashboard;
+}
+
+export type Kind = 'tx' | 'category' | 'recurring' | 'budget' | 'settings' | 'dashboard';
+export type RawItem = Meta & { SK: string } & Record<string, unknown>;
+
+export interface Api {
+  list(): Promise<RawItem[]>;
+  put(kind: Kind, item: { id: string }): Promise<RawItem>;
+  remove(kind: Kind, id: string): Promise<void>;
+  importTransactions(rows: Transaction[]): Promise<RawItem[]>;
+}

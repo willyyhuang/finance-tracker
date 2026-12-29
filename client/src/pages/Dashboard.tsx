@@ -1,0 +1,113 @@
+import { useState } from 'react';
+import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, Maximize2, Minimize2, Plus, SlidersHorizontal, X } from 'lucide-react';
+import { useStore } from '../data/store';
+import { Period, formatPeriod, shiftPeriod } from '../lib/dates';
+import { ulid } from '../lib/id';
+import type { Dashboard as Layout, Range, Widget } from '../lib/types';
+import { PageHeader, Segmented, TYPE_OPTIONS } from '../ui/controls';
+import { DEFAULT_WIDGETS, WIDGETS } from './widgets';
+
+const RANGES: [Range, string][] = [
+  ['period', 'Selected period'], ['year', 'Selected year'], ['last6', 'Last 6 months'],
+  ['last12', 'Last 12 months'], ['all', 'All time'],
+];
+const TRENDS = ['incomeExpense', 'savingRate', 'categoryTrend'];
+
+export function Dashboard() {
+  const { data, today, save } = useStore();
+  const [unit, setUnit] = useState<Period['unit']>('month');
+  const [anchor, setAnchor] = useState(today);
+  const [draft, setDraft] = useState<Widget[] | null>(null);
+  const [saving, setSaving] = useState(false);
+  const period = { unit, anchor };
+  const editing = draft !== null;
+  const widgets = draft ?? data.dashboard?.widgets ?? DEFAULT_WIDGETS;
+
+  const update = (id: string, patch: Partial<Widget>) => setDraft(widgets.map(w => w.id === id ? { ...w, ...patch } : w));
+  const move = (index: number, step: number) => {
+    const next = [...widgets];
+    [next[index], next[index + step]] = [next[index + step], next[index]];
+    setDraft(next);
+  };
+
+  async function finish() {
+    setSaving(true);
+    const layout = { id: 'main', version: data.dashboard?.version ?? 0, createdAt: data.dashboard?.createdAt, widgets } as Layout;
+    if (await save('dashboard', layout, 'Dashboard saved')) setDraft(null);
+    setSaving(false);
+  }
+
+  return (
+    <>
+      <PageHeader title="Overview" className="overview">
+        <div className="stepper">
+          <button className="icon-button" aria-label="Previous" onClick={() => setAnchor(shiftPeriod(period, -1).anchor)}><ChevronLeft size={18} /></button>
+          <span>{formatPeriod(period)}</span>
+          <button className="icon-button" aria-label="Next" onClick={() => setAnchor(shiftPeriod(period, 1).anchor)}><ChevronRight size={18} /></button>
+        </div>
+        <Segmented label="Period" value={unit} options={[['month', 'Month'], ['year', 'Year']]} onChange={setUnit} />
+        {editing
+          ? <>
+              <button className="button" onClick={() => setDraft(null)}>Cancel</button>
+              <button className="button primary" onClick={finish} disabled={saving}><Check size={16} /> Done</button>
+            </>
+          : <button className="icon-button bordered" aria-label="Customize dashboard" title="Customize dashboard" onClick={() => setDraft(widgets)}>
+              <SlidersHorizontal size={17} />
+            </button>}
+      </PageHeader>
+
+      {editing && (
+        <div className="add-bar">
+          {Object.entries(WIDGETS).map(([type, def]) => (
+            <button key={type} className="chip" onClick={() => setDraft([...widgets, { id: ulid(), type, size: type === 'summary' ? 'full' : 'half', config: {} }])}>
+              <Plus size={13} /> {def.title}
+            </button>
+          ))}
+          <button className="chip" onClick={() => setDraft(DEFAULT_WIDGETS)}>Reset layout</button>
+        </div>
+      )}
+
+      <div className="dashboard">
+        {widgets.map((widget, index) => {
+          const def = Object.hasOwn(WIDGETS, widget.type) ? WIDGETS[widget.type] : undefined;
+          if (!def) return null;
+          const Body = def.component;
+          return (
+            <section key={widget.id} className={`widget ${widget.size} ${def.bare ? 'bare' : 'card'} ${editing ? 'editing' : ''}`}>
+              {(!def.bare || editing) && (
+                <header className="row between">
+                  <h2>{def.title}</h2>
+                  {editing && (
+                    <div className="row tight">
+                      <button className="icon-button" aria-label="Move up" disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={15} /></button>
+                      <button className="icon-button" aria-label="Move down" disabled={index === widgets.length - 1} onClick={() => move(index, 1)}><ArrowDown size={15} /></button>
+                      <button className="icon-button" aria-label="Toggle width" onClick={() => update(widget.id, { size: widget.size === 'full' ? 'half' : 'full' })}>
+                        {widget.size === 'full' ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+                      </button>
+                      <button className="icon-button" aria-label="Remove" onClick={() => setDraft(widgets.filter(w => w.id !== widget.id))}><X size={15} /></button>
+                    </div>
+                  )}
+                </header>
+              )}
+              {editing && (def.ranged || def.typed) && (
+                <div className="row">
+                  {def.ranged && (
+                    <select className="compact" aria-label="Range" value={widget.config.range ?? (TRENDS.includes(widget.type) ? 'last12' : 'period')}
+                      onChange={e => update(widget.id, { config: { ...widget.config, range: e.target.value as Range } })}>
+                      {RANGES.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+                    </select>
+                  )}
+                  {def.typed && (
+                    <Segmented label="Type" value={widget.config.type ?? 'expense'} options={TYPE_OPTIONS}
+                      onChange={type => update(widget.id, { config: { ...widget.config, type } })} />
+                  )}
+                </div>
+              )}
+              <div className="widget-body" inert={editing}><Body widget={widget} period={period} /></div>
+            </section>
+          );
+        })}
+      </div>
+    </>
+  );
+}
