@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Download, Search, Upload } from 'lucide-react';
+import { Download, ListChecks, Pencil, Search, Upload } from 'lucide-react';
 import { useStore } from '../data/store';
 import { exportCsv } from '../lib/csv';
 import { formatMoney } from '../lib/money';
-import { newestFirst, totals } from '../lib/stats';
+import { newestFirst, totalCashback, totals } from '../lib/stats';
 import type { EntryType, Transaction } from '../lib/types';
+import { BulkEditDialog } from '../ui/BulkEditDialog';
 import { Empty, Modal, PageHeader, Segmented } from '../ui/controls';
 import { download } from '../ui/download';
 import { TransactionForm } from '../ui/TransactionForm';
@@ -23,6 +24,8 @@ export function Transactions() {
   const [limit, setLimit] = useState(PAGE);
   const [selected, setSelected] = useState<Transaction | null>(null);
   const [importing, setImporting] = useState(false);
+  const [checked, setChecked] = useState<Set<string> | null>(null);
+  const [bulkEditing, setBulkEditing] = useState(false);
 
   const names = new Map(data.categories.map(c => [c.id, c.name]));
   const needle = search.trim().toLowerCase();
@@ -39,10 +42,27 @@ export function Transactions() {
   const shown = matches.slice(0, limit);
   const months = [...new Set(shown.map(t => t.date.slice(0, 7)))];
   const { income, expense } = totals(matches);
+  const cashback = totalCashback(matches);
+  const picked = matches.filter(t => checked?.has(t.id));
+
+  const toggle = (ids: string[]) => setChecked(current => {
+    const next = new Set(current);
+    const remove = ids.every(id => next.has(id));
+    for (const id of ids) remove ? next.delete(id) : next.add(id);
+    return next;
+  });
+
+  function finishBulkEdit(failedIds: string[]) {
+    setBulkEditing(false);
+    setChecked(failedIds.length ? new Set(failedIds) : null);
+  }
 
   return (
     <>
       <PageHeader title="Transactions">
+        <button className="button" disabled={!data.transactions.length} onClick={() => setChecked(checked ? null : new Set())}>
+          <ListChecks size={16} /> {checked ? 'Cancel' : 'Select'}
+        </button>
         <button className="button" onClick={() => setImporting(true)}><Upload size={16} /> Import</button>
         <button className="button" disabled={!data.transactions.length}
           onClick={() => download(`transactions-${today}.csv`, exportCsv([...matches], data.categories, baseCurrency), 'text/csv')}>
@@ -69,6 +89,7 @@ export function Transactions() {
 
       <p className="summary-line">
         {matches.length} {matches.length === 1 ? 'entry' : 'entries'} · <span className="positive">+{formatMoney(income, baseCurrency)}</span> · −{formatMoney(expense, baseCurrency)}
+        {!!cashback && <> · <span className="positive">{formatMoney(cashback, baseCurrency)} cashback</span></>}
       </p>
 
       {!matches.length && (
@@ -78,13 +99,37 @@ export function Transactions() {
           </Empty>
         </div>
       )}
-      {months.map(m => (
-        <section key={m} className="month">
-          <h2>{monthHeading(m)}</h2>
-          <div className="card flush"><TransactionList transactions={shown.filter(t => t.date.startsWith(m))} onSelect={setSelected} /></div>
-        </section>
-      ))}
+      {months.map(m => {
+        const inMonth = shown.filter(t => t.date.startsWith(m));
+        return (
+          <section key={m} className="month">
+            <div className="row between">
+              <h2>{monthHeading(m)}</h2>
+              {checked && <button type="button" className="more" onClick={() => toggle(inMonth.map(t => t.id))}>
+                {inMonth.every(t => checked.has(t.id)) ? 'Clear month' : 'Select month'}
+              </button>}
+            </div>
+            <div className="card flush">
+              <TransactionList transactions={inMonth} checked={checked ?? undefined}
+                onSelect={checked ? t => toggle([t.id]) : setSelected} />
+            </div>
+          </section>
+        );
+      })}
       {matches.length > limit && <button className="button center" onClick={() => setLimit(limit + PAGE)}>Show more</button>}
+
+      {checked && (
+        <div className="select-bar" role="toolbar" aria-label="Selection">
+          <strong>{picked.length} selected</strong>
+          <button type="button" className="more" disabled={!matches.length} onClick={() => setChecked(new Set(picked.length === matches.length ? [] : matches.map(t => t.id)))}>
+            {picked.length && picked.length === matches.length ? 'Clear' : `Select all ${matches.length}`}
+          </button>
+          <button type="button" className="button primary" disabled={!picked.length} onClick={() => setBulkEditing(true)}>
+            <Pencil size={15} /> Edit
+          </button>
+        </div>
+      )}
+      {bulkEditing && <BulkEditDialog transactions={picked} onDone={finishBulkEdit} onClose={() => setBulkEditing(false)} />}
 
       {selected && (
         <Modal title="Edit transaction" onClose={() => setSelected(null)}>

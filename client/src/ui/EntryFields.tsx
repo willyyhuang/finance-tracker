@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../data/store';
-import { toInput, toMinor, parseNumber } from '../lib/money';
+import { formatMoney, parseNumber, toInput, toMinor } from '../lib/money';
+import { cashbackOf } from '../lib/stats';
 import type { Entry, EntryType } from '../lib/types';
 import { CategoryPicker } from './CategoryPicker';
 import { CurrencySelect, Field, Segmented, TYPE_OPTIONS } from './controls';
@@ -14,6 +15,7 @@ export function useEntryDraft(initial?: Partial<Entry>) {
     currency,
     baseAmount: initial?.baseAmount ? toInput(initial.baseAmount, baseCurrency) : '',
     categoryId: initial?.categoryId ?? '',
+    cashback: initial?.cashbackRate ? String(initial.cashbackRate) : '',
     source: initial?.source ?? '',
     note: initial?.note ?? '',
   });
@@ -24,16 +26,21 @@ export function useEntryDraft(initial?: Partial<Entry>) {
   const categoryId = categories.some(c => c.id === draft.categoryId) ? draft.categoryId : categories[0]?.id ?? '';
   const foreign = draft.currency !== baseCurrency;
   const amount = toMinor(parseNumber(draft.amount), draft.currency);
-  const entry: Entry | null = amount > 0 && categoryId ? {
+  const rate = draft.type === 'expense' && draft.cashback.trim() ? parseNumber(draft.cashback) : 0;
+  const badRate = !(rate >= 0 && rate <= 100);
+  const entry: Entry | null = amount > 0 && categoryId && !badRate ? {
     type: draft.type, amount, currency: draft.currency, categoryId,
     baseAmount: foreign ? toMinor(parseNumber(draft.baseAmount), baseCurrency) : amount,
+    cashbackRate: rate || undefined,
     source: draft.source.trim() || undefined,
     note: draft.note.trim() || undefined,
   } : null;
-  return { draft, set, categories, categoryId, foreign, entry: entry && entry.baseAmount > 0 ? entry : null };
+  const base = foreign ? toMinor(parseNumber(draft.baseAmount), baseCurrency) : amount;
+  const cashback = !badRate && base > 0 ? cashbackOf({ type: draft.type, baseAmount: base, cashbackRate: rate }) : 0;
+  return { draft, set, categories, categoryId, foreign, badRate, cashback, entry: entry && entry.baseAmount > 0 ? entry : null };
 }
 
-export function EntryFields({ draft, set, categories, categoryId, foreign, autoFocus = true }: ReturnType<typeof useEntryDraft> & {
+export function EntryFields({ draft, set, categories, categoryId, foreign, badRate, cashback, autoFocus = true }: ReturnType<typeof useEntryDraft> & {
   autoFocus?: boolean;
 }) {
   const { data, baseCurrency } = useStore();
@@ -58,6 +65,15 @@ export function EntryFields({ draft, set, categories, categoryId, foreign, autoF
           <datalist id="sources">{sources.map(s => <option key={s} value={s} />)}</datalist>
         </Field>
       </div>
+      {draft.type === 'expense' && (
+        <>
+          <Field label="Cashback % (optional)">
+            <input inputMode="decimal" placeholder="e.g. 1.5" value={draft.cashback} onChange={e => set({ cashback: e.target.value })} />
+          </Field>
+          {badRate && <p className="warning">Use a number from 0 to 100.</p>}
+          {!!cashback && <p className="hint positive">You get {formatMoney(cashback, baseCurrency)} back</p>}
+        </>
+      )}
       <Field label="Note">
         <input maxLength={2000} placeholder="Optional" value={draft.note} onChange={e => set({ note: e.target.value })} />
       </Field>

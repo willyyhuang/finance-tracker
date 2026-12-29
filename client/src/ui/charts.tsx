@@ -80,8 +80,9 @@ export function Chart({ type, labels, series, format, currency }: {
   );
 }
 
-export function Donut({ slices, total, label }: {
-  slices: { key: string; value: number; color: string }[]; total: string; label: string;
+export function Donut({ slices, total, label, active, onHover, onLeave, onSelect }: {
+  slices: { key: string; value: number; color: string }[]; total: string; label: string; active?: string;
+  onHover: (key: string, anchor: Element) => void; onLeave: () => void; onSelect: (key: string, anchor: Element) => void;
 }) {
   const sum = slices.reduce((t, s) => t + s.value, 0) || 1;
   let offset = 25;
@@ -92,6 +93,9 @@ export function Donut({ slices, total, label }: {
         const share = (s.value / sum) * 100;
         const circle = (
           <circle key={s.key} cx="21" cy="21" r="15.915" stroke={s.color}
+            className={active ? (active === s.key ? 'slice active' : 'slice dimmed') : 'slice'}
+            onMouseEnter={e => onHover(s.key, e.currentTarget.ownerSVGElement!)} onMouseLeave={onLeave}
+            onClick={e => onSelect(s.key, e.currentTarget.ownerSVGElement!)}
             strokeDasharray={`${Math.max(share - 0.6, 0.2)} ${100 - Math.max(share - 0.6, 0.2)}`} strokeDashoffset={offset} />
         );
         offset -= share;

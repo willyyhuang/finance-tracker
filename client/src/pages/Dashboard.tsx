@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, Maximize2, Minimize2, Plus, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, Plus, SlidersHorizontal, X } from 'lucide-react';
 import { useStore } from '../data/store';
 import { Period, formatPeriod, shiftPeriod } from '../lib/dates';
 import { ulid } from '../lib/id';
-import type { Dashboard as Layout, Range, Widget } from '../lib/types';
+import { COLUMNS, MEDIUM_UNITS, WIDE_UNITS, fillRows } from '../lib/layout';
+import type { Dashboard as Layout, Range, Widget, WidgetSize } from '../lib/types';
 import { PageHeader, Segmented, TYPE_OPTIONS } from '../ui/controls';
 import { DEFAULT_WIDGETS, WIDGETS } from './widgets';
 
@@ -11,6 +12,7 @@ const RANGES: [Range, string][] = [
   ['period', 'Selected period'], ['year', 'Selected year'], ['last6', 'Last 6 months'],
   ['last12', 'Last 12 months'], ['all', 'All time'],
 ];
+const SIZES: [WidgetSize, string][] = [['quarter', '¼'], ['half', '½'], ['full', 'Full']];
 const TRENDS = ['incomeExpense', 'savingRate', 'categoryTrend'];
 
 export function Dashboard() {
@@ -21,7 +23,12 @@ export function Dashboard() {
   const [saving, setSaving] = useState(false);
   const period = { unit, anchor };
   const editing = draft !== null;
-  const widgets = draft ?? data.dashboard?.widgets ?? DEFAULT_WIDGETS;
+  const widgets = (draft ?? data.dashboard?.widgets ?? DEFAULT_WIDGETS)
+    .map(w => SIZES.some(([size]) => size === w.size) ? w : { ...w, size: 'half' as const });
+
+  const visible = widgets.filter(w => Object.hasOwn(WIDGETS, w.type));
+  const wide = fillRows(visible.map(w => WIDE_UNITS[w.size]));
+  const medium = fillRows(visible.map(w => MEDIUM_UNITS[w.size]));
 
   const update = (id: string, patch: Partial<Widget>) => setDraft(widgets.map(w => w.id === id ? { ...w, ...patch } : w));
   const move = (index: number, step: number) => {
@@ -72,27 +79,27 @@ export function Dashboard() {
           const def = Object.hasOwn(WIDGETS, widget.type) ? WIDGETS[widget.type] : undefined;
           if (!def) return null;
           const Body = def.component;
+          const position = visible.indexOf(widget);
+          const bare = def.bare && wide[position] === COLUMNS;
           return (
-            <section key={widget.id} className={`widget ${widget.size} ${def.bare ? 'bare' : 'card'} ${editing ? 'editing' : ''}`}>
-              {(!def.bare || editing) && (
+            <section key={widget.id} className={`widget span-${wide[position]} md-span-${medium[position]} ${bare ? 'bare' : 'card'} ${editing ? 'editing' : ''}`}>
+              {(!bare || editing) && (
                 <header className="row between">
                   <h2>{def.title}</h2>
                   {editing && (
                     <div className="row tight">
                       <button className="icon-button" aria-label="Move up" disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={15} /></button>
                       <button className="icon-button" aria-label="Move down" disabled={index === widgets.length - 1} onClick={() => move(index, 1)}><ArrowDown size={15} /></button>
-                      <button className="icon-button" aria-label="Toggle width" onClick={() => update(widget.id, { size: widget.size === 'full' ? 'half' : 'full' })}>
-                        {widget.size === 'full' ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-                      </button>
                       <button className="icon-button" aria-label="Remove" onClick={() => setDraft(widgets.filter(w => w.id !== widget.id))}><X size={15} /></button>
                     </div>
                   )}
                 </header>
               )}
-              {editing && (def.ranged || def.typed) && (
+              {editing && (
                 <div className="row">
+                  <Segmented label="Width" value={widget.size} options={SIZES} onChange={size => update(widget.id, { size })} />
                   {def.ranged && (
-                    <select className="compact" aria-label="Range" value={widget.config.range ?? (TRENDS.includes(widget.type) ? 'last12' : 'period')}
+                    <select className="compact" aria-label="Range" value={widget.config.range ?? (TRENDS.includes(widget.type) ? 'last12' : widget.type === 'cashback' ? 'year' : 'period')}
                       onChange={e => update(widget.id, { config: { ...widget.config, range: e.target.value as Range } })}>
                       {RANGES.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
                     </select>

@@ -9,6 +9,8 @@ const PREFIXES: Record<Kind, string> = {
   tx: 'TX#', category: 'CAT#', recurring: 'REC#', budget: 'BUD#', settings: 'SETTINGS', dashboard: 'DASHBOARD',
 };
 const IMPORT_BATCH = 100;
+const EDIT_BATCH = 10;
+const EDIT_BATCH_MS = 600;
 
 export function toData(items: RawItem[]): Data {
   const of = <T,>(kind: Kind) => items.filter(i => i.SK.startsWith(PREFIXES[kind])) as unknown as T[];
@@ -84,6 +86,24 @@ function useStoreValue(api: Api) {
     return created;
   }, [api, attempt, merge]);
 
+  const saveTransactions = useCallback(async (rows: Transaction[], onProgress: (done: number) => void) => {
+    const failed: string[] = [];
+    for (let i = 0; i < rows.length; i += EDIT_BATCH) {
+      const batch = rows.slice(i, i + EDIT_BATCH);
+      const pause = i + EDIT_BATCH < rows.length && new Promise(resolve => setTimeout(resolve, EDIT_BATCH_MS));
+      const results = await Promise.allSettled(batch.map(row => api.put('tx', row)));
+      merge(results.flatMap(r => r.status === 'fulfilled' ? [r.value] : []));
+      failed.push(...batch.filter((_, n) => results[n].status === 'rejected').map(row => row.id));
+      onProgress(i + batch.length);
+      await pause;
+    }
+    if (failed.length) await client.invalidateQueries({ queryKey: KEY });
+    const saved = rows.length - failed.length;
+    if (saved) notify(`Updated ${saved} ${saved === 1 ? 'entry' : 'entries'}`);
+    if (failed.length) notify(`${failed.length} could not be saved. They are still selected.`, true);
+    return failed;
+  }, [api, client, merge, notify]);
+
   const setUp = useCallback(async (baseCurrency: string, timezone: string) => {
     if (!data.categories.length) {
       for (const [name, type, color] of DEFAULT_CATEGORIES) {
@@ -97,7 +117,7 @@ function useStoreValue(api: Api) {
 
   return {
     data, query, toasts, today: currentDate, baseCurrency: data.settings?.baseCurrency ?? 'USD',
-    notify, save, remove, importTransactions, setUp, put: api.put, merge,
+    notify, save, remove, importTransactions, saveTransactions, setUp, put: api.put, merge,
   };
 }
 
@@ -114,10 +134,10 @@ function useRecurringPosting({ data, query, today: date, put, merge }: ReturnTyp
 }
 
 async function postDue(rule: Recurring, date: string, put: Api['put'], merge: (items: RawItem[]) => void) {
-  const { type, amount, currency, baseAmount, categoryId, source, note } = rule;
+  const { type, amount, currency, baseAmount, categoryId, cashbackRate, source, note } = rule;
   let next = rule.nextDate;
   for (let i = 0; next <= date && i < 60; i++) {
-    const tx = { id: `r_${rule.id}_${next}`, version: 0, date: next, type, amount, currency, baseAmount, categoryId, source, note };
+    const tx = { id: `r_${rule.id}_${next}`, version: 0, date: next, type, amount, currency, baseAmount, categoryId, cashbackRate, source, note };
     try { merge([await put('tx', tx)]); }
     catch (e) { if ((e as { status?: number }).status !== 409) throw e; }
     next = firstOccurrenceFrom(rule.startDate, rule.frequency, addDays(next, 1));

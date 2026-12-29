@@ -1,6 +1,6 @@
 export type EntryType = 'income' | 'expense';
-export type Frequency = 'weekly' | 'monthly' | 'yearly';
-export type WidgetSize = 'half' | 'full';
+export type Frequency = 'weekly' | 'biweekly' | 'monthly' | 'yearly';
+export type WidgetSize = 'quarter' | 'half' | 'full';
 export type Range = 'period' | 'last6' | 'last12' | 'year' | 'all';
 
 export interface Meta { id: string; version: number; createdAt?: string; updatedAt?: string }
@@ -11,6 +11,7 @@ export interface Entry {
   currency: string;
   baseAmount: number;
   categoryId: string;
+  cashbackRate?: number;
   source?: string;
   note?: string;
 }

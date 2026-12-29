@@ -34,7 +34,7 @@ const unescapeCell = (value: string) => /^'[=+\-@\t\r]/.test(value) ? value.slic
 
 export const toCsv = (rows: string[][]) => rows.map(r => r.map(escapeCell).join(',')).join('\r\n');
 
-export const FIELDS = ['date', 'type', 'amount', 'currency', 'baseAmount', 'category', 'source', 'note', 'id'] as const;
+export const FIELDS = ['date', 'type', 'amount', 'currency', 'baseAmount', 'category', 'source', 'note', 'cashbackRate', 'id'] as const;
 export type Field = typeof FIELDS[number];
 export type Mapping = Partial<Record<Field, number>>;
 export type DateOrder = 'mdy' | 'dmy';
@@ -45,7 +45,7 @@ export function exportCsv(txs: Transaction[], categories: Category[], baseCurren
     [...FIELDS],
     ...txs.map(t => [
       t.date, t.type, toInput(t.amount, t.currency), t.currency, toInput(t.baseAmount, baseCurrency),
-      names.get(t.categoryId) ?? '', t.source ?? '', t.note ?? '', t.id,
+      names.get(t.categoryId) ?? '', t.source ?? '', t.note ?? '', String(t.cashbackRate ?? ''), t.id,
     ]),
   ]);
 }
@@ -59,6 +59,7 @@ const ALIASES: Record<Field, string[]> = {
   category: ['category', 'categories', 'tags', 'tag'],
   source: ['source', 'merchant', 'payee', 'payer', 'name', 'title', 'description', 'item'],
   note: ['note', 'notes', 'memo', 'comment'],
+  cashbackRate: ['cashbackrate', 'cashback rate', 'cashback %', 'cashback'],
   id: ['id'],
 };
 
@@ -120,7 +121,9 @@ export function toImportRow(cells: string[], options: ImportOptions): ImportRow 
   if (!baseAmount) return `Missing ${baseCurrency} amount for a ${currency} row`;
   const category = get('category').replace(/\s*\(https?:\/\/[^)]*\)/g, '').split(',')[0].trim();
   const id = /^[A-Za-z0-9_-]{1,80}$/.test(get('id')) ? get('id') : undefined;
+  const rate = parseNumber(get('cashbackRate'));
   return {
+    cashbackRate: type === 'expense' && rate > 0 && rate <= 100 ? rate : undefined,
     id, date, type, amount, currency, baseAmount,
     category: category.slice(0, 60) || 'Uncategorized',
     source: get('source').slice(0, 200) || undefined,

@@ -4,8 +4,8 @@ import { newItem, useStore } from '../data/store';
 import type { Category, EntryType } from '../lib/types';
 import { Dot, PALETTE } from './controls';
 
-export function CategoryPicker({ type, value, categories, onChange }: {
-  type: EntryType; value: string; categories: Category[]; onChange: (id: string) => void;
+export function CategoryPicker({ type, value, categories, onChange, placeholder = 'Type to create' }: {
+  type: EntryType; value: string; categories: Category[]; onChange: (id: string) => void; placeholder?: string;
 }) {
   const { data, save } = useStore();
   const [query, setQuery] = useState<string | null>(null);
@@ -68,7 +68,7 @@ export function CategoryPicker({ type, value, categories, onChange }: {
       <span>Category</span>
       <input ref={input} role="combobox" aria-label="Category" aria-expanded={open} aria-controls={listId}
         aria-activedescendant={open && count ? `${listId}-${active}` : undefined} autoComplete="off" maxLength={60}
-        placeholder={selected?.name ?? 'Type to create'} value={query ?? selected?.name ?? ''}
+        placeholder={selected?.name ?? placeholder} value={query ?? selected?.name ?? ''}
         onFocus={e => { e.target.select(); setOpen(true); setActive(0); }}
         onClick={() => setOpen(true)} onBlur={onBlur} onKeyDown={onKeyDown}
         onChange={e => { setQuery(e.target.value); setOpen(true); setActive(0); }} />

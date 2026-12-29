@@ -5,6 +5,10 @@ export const within = (txs: Transaction[], { from, to }: Span) => txs.filter(t =
 export const sum = (txs: Transaction[]) => txs.reduce((total, t) => total + t.baseAmount, 0);
 export const ofType = (txs: Transaction[], type: EntryType) => txs.filter(t => t.type === type);
 
+export const cashbackOf = (e: Pick<Entry, 'type' | 'baseAmount' | 'cashbackRate'>) =>
+  e.type === 'expense' ? Math.round((e.baseAmount * (e.cashbackRate ?? 0)) / 100) : 0;
+export const totalCashback = (txs: Transaction[]) => txs.reduce((total, t) => total + cashbackOf(t), 0);
+
 export function totals(txs: Transaction[]) {
   const income = sum(ofType(txs, 'income'));
   const expense = sum(ofType(txs, 'expense'));

@@ -9,7 +9,7 @@ import { Field, Modal, Segmented, TYPE_OPTIONS } from '../ui/controls';
 
 const LABELS: Record<CsvField, string> = {
   date: 'Date', type: 'Type', amount: 'Amount', currency: 'Currency', baseAmount: 'Base amount',
-  category: 'Category', source: 'Merchant / payer', note: 'Note', id: 'ID',
+  category: 'Category', source: 'Merchant / payer', note: 'Note', cashbackRate: 'Cashback %', id: 'ID',
 };
 const COLORS = ['#6366f1', '#0ea5e9', '#22a06b', '#f2994a', '#ec4899', '#8b5cf6', '#eab308', '#14b8a6'];
 const key = (type: EntryType, name: string) => `${type}:${name.toLowerCase()}`;

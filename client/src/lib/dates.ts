@@ -27,7 +27,9 @@ export function addMonths(date: string, months: number) {
 }
 
 const occurrence = (start: string, frequency: Frequency, n: number) =>
-  frequency === 'weekly' ? addDays(start, 7 * n) : addMonths(start, frequency === 'monthly' ? n : 12 * n);
+  frequency === 'weekly' || frequency === 'biweekly'
+    ? addDays(start, (frequency === 'weekly' ? 7 : 14) * n)
+    : addMonths(start, frequency === 'monthly' ? n : 12 * n);
 
 export function firstOccurrenceFrom(start: string, frequency: Frequency, from: string) {
   let n = 0;

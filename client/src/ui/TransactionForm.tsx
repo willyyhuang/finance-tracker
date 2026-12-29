@@ -25,7 +25,7 @@ export function TransactionForm({ transaction, onDone, keepOpen }: {
     const saved = await save('tx', { ...(transaction ?? newItem()), ...entry, date } as Transaction, 'Saved');
     setBusy(false);
     if (!saved) return;
-    if (keepOpen) set({ amount: '', baseAmount: '', source: '', note: '' });
+    if (keepOpen) set({ amount: '', baseAmount: '', cashback: '', source: '', note: '' });
     onDone?.();
   }
 

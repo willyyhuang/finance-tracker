@@ -5,6 +5,7 @@ const optional = (check: Check): Check => v => v === undefined || check(v);
 const oneOf = (...values: unknown[]): Check => v => values.includes(v);
 const matches = (re: RegExp): Check => v => typeof v === 'string' && re.test(v);
 const cents: Check = v => Number.isSafeInteger(v) && (v as number) > 0;
+const percent: Check = v => typeof v === 'number' && v > 0 && v <= 100;
 const bool: Check = v => typeof v === 'boolean';
 const date: Check = v => matches(/^\d{4}-\d{2}-\d{2}$/)(v) && !Number.isNaN(Date.parse(v as string))
   && new Date(v as string).toISOString().startsWith(v as string);
@@ -14,13 +15,13 @@ export const isId = matches(/^[A-Za-z0-9_-]{1,80}$/);
 
 const widget: Check = v => {
   const w = v as Record<string, unknown>;
-  return !!w && typeof w === 'object' && isId(w.id) && str(40)(w.type) && oneOf('half', 'full')(w.size)
+  return !!w && typeof w === 'object' && isId(w.id) && str(40)(w.type) && oneOf('quarter', 'half', 'full')(w.size)
     && typeof w.config === 'object' && JSON.stringify(w.config).length <= 500;
 };
 
 const entry = {
   type, amount: cents, currency, baseAmount: cents,
-  categoryId: isId, source: optional(str(200)), note: optional(str(2000)),
+  categoryId: isId, cashbackRate: optional(percent), source: optional(str(200)), note: optional(str(2000)),
 };
 
 export const schemas = {
@@ -31,7 +32,7 @@ export const schemas = {
   },
   recurring: {
     prefix: 'REC#', deletable: true,
-    fields: { ...entry, frequency: oneOf('weekly', 'monthly', 'yearly'), startDate: date, nextDate: date, active: bool },
+    fields: { ...entry, frequency: oneOf('weekly', 'biweekly', 'monthly', 'yearly'), startDate: date, nextDate: date, active: bool },
   },
   budget: { prefix: 'BUD#', deletable: true, fields: { amount: cents } },
   settings: {

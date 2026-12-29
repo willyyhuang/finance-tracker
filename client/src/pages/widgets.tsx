@@ -1,12 +1,14 @@
 import { FC, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { useStore } from '../data/store';
-import { Period, addDays, addMonths, daysInMonth, formatDay, formatMonth, monthsBetween, periodSpan, rangeSpan, shiftPeriod } from '../lib/dates';
+import { Period, addMonths, daysInMonth, formatDay, formatMonth, monthsBetween, periodSpan, rangeSpan, shiftPeriod } from '../lib/dates';
 import { formatCompact, formatMoney } from '../lib/money';
-import { byMonth, cumulativeByDay, groupTotals, newestFirst, ofType, sum, totals, within } from '../lib/stats';
+import { byMonth, cashbackOf, cumulativeByDay, groupTotals, newestFirst, ofType, sum, totalCashback, totals, within } from '../lib/stats';
 import type { EntryType, Range, Widget } from '../lib/types';
-import { Chart, Donut, Progress } from '../ui/charts';
+import { CategoryBreakdown } from '../ui/CategoryBreakdown';
+import { Chart, Progress } from '../ui/charts';
 import { Dot, Empty } from '../ui/controls';
+import { SpendingCalendar } from '../ui/SpendingCalendar';
 import { TransactionForm } from '../ui/TransactionForm';
 import { TransactionList } from '../ui/TransactionList';
 
@@ -101,23 +103,8 @@ function Breakdown(props: Props) {
   const total = sum(rows);
   const { shown, toggle } = useExpand(groups, 7);
   if (!total) return <Empty title={`No ${type === 'income' ? 'income' : 'expenses'} in this range`} />;
-  return (
-    <div className="breakdown">
-      <Donut label={type === 'income' ? 'earned' : 'spent'} total={formatCompact(total, baseCurrency)}
-        slices={groups.map(g => ({ key: g.key, value: g.total, color: categories.get(g.key)?.color ?? '#94a3b8' }))} />
-      <ul className="keyed">
-        {shown.map(g => (
-          <li key={g.key}>
-            <Dot color={categories.get(g.key)?.color} />
-            <span className="truncate">{categories.get(g.key)?.name ?? 'Unknown'}</span>
-            <small>{Math.round((g.total / total) * 100)}%</small>
-            <span className="money">{formatMoney(g.total, baseCurrency)}</span>
-          </li>
-        ))}
-        {toggle && <li>{toggle}</li>}
-      </ul>
-    </div>
-  );
+  return <CategoryBreakdown transactions={rows} categories={categories} currency={baseCurrency}
+    label={type === 'income' ? 'earned' : 'spent'} rows={shown} toggle={toggle} />;
 }
 
 function CategoryTrend(props: Props) {
@@ -159,6 +146,23 @@ function Ranked({ rows }: { rows: { key: string; label: string; detail: string; 
       ))}
       {toggle && <li>{toggle}</li>}
     </ul>
+  );
+}
+
+function Cashback(props: Props) {
+  const { scoped, data, baseCurrency } = useScoped(props, 'year');
+  const names = new Map(data.categories.map(c => [c.id, c.name]));
+  const earned = scoped.filter(t => cashbackOf(t));
+  const rows = groupTotals(earned, t => t.categoryId).map(g => ({
+    key: g.key, label: names.get(g.key) ?? 'Unknown', detail: `×${g.count}`,
+    value: totalCashback(earned.filter(t => t.categoryId === g.key)),
+  })).sort((a, b) => b.value - a.value);
+  if (!rows.length) return <Empty title="No cashback in this range" />;
+  return (
+    <>
+      <strong className="big positive">{formatMoney(totalCashback(earned), baseCurrency)}</strong>
+      <Ranked rows={rows} />
+    </>
   );
 }
 
@@ -217,32 +221,8 @@ function YearOverYear({ period }: Props) {
 }
 
 function Calendar({ period }: Props) {
-  const { data, today, baseCurrency } = useStore();
-  const month = period.unit === 'month' ? period.anchor.slice(0, 7) : today.slice(0, 7);
-  const expenses = ofType(data.transactions, 'expense');
-  const days = Array.from({ length: daysInMonth(month) }, (_, i) => addDays(`${month}-01`, i));
-  const amounts = days.map(d => sum(expenses.filter(t => t.date === d)));
-  const max = Math.max(1, ...amounts);
-  const offset = new Date(`${month}-01T00:00:00Z`).getUTCDay();
-  return (
-    <svg className="calendar" viewBox={`0 0 280 ${20 + Math.ceil((offset + days.length) / 7) * 34}`} role="img" aria-label="Spending by day">
-      {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <text key={i} className="weekday" x={i * 40 + 20} y={12}>{d}</text>)}
-      {days.map((day, i) => {
-        const cell = offset + i;
-        const x = (cell % 7) * 40 + 2;
-        const y = 20 + Math.floor(cell / 7) * 34;
-        const heat = amounts[i] / max;
-        return (
-          <g key={day} className={heat > 0.55 ? 'hot' : undefined}>
-            <title>{`${formatDay(day)}: ${formatMoney(amounts[i], baseCurrency)}`}</title>
-            <rect className="base" x={x} y={y} width={36} height={30} rx={7} />
-            {!!amounts[i] && <rect className="heat" x={x} y={y} width={36} height={30} rx={7} opacity={0.15 + heat * 0.85} />}
-            <text x={x + 18} y={y + 19}>{i + 1}</text>
-          </g>
-        );
-      })}
-    </svg>
-  );
+  const { today } = useStore();
+  return <SpendingCalendar month={period.unit === 'month' ? period.anchor.slice(0, 7) : today.slice(0, 7)} />;
 }
 
 function Budgets({ period }: Props) {
@@ -308,6 +288,7 @@ export const WIDGETS: Record<string, WidgetDef> = {
   incomeExpense: { title: 'Income vs. expenses', component: IncomeExpense, ranged: true },
   breakdown: { title: 'Categories', component: Breakdown, ranged: true, typed: true },
   savingRate: { title: 'Saving rate', component: SavingRate, ranged: true },
+  cashback: { title: 'Cashback earned', component: Cashback, ranged: true },
   recent: { title: 'Recent transactions', component: Recent },
   quickAdd: { title: 'Quick add', component: QuickAdd },
   categoryTrend: { title: 'Category over time', component: CategoryTrend, ranged: true, typed: true },
@@ -323,5 +304,5 @@ export const WIDGETS: Record<string, WidgetDef> = {
 
 export const DEFAULT_WIDGETS: Widget[] = [
   ['summary', 'full'], ['incomeExpense', 'full'], ['breakdown', 'half'], ['savingRate', 'half'],
-  ['recent', 'half'], ['quickAdd', 'half'],
+  ['recent', 'half'], ['quickAdd', 'half'], ['cashback', 'full'],
 ].map(([type, size]) => ({ id: type, type, size: size as Widget['size'], config: {} }));

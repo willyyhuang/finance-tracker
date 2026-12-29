@@ -54,18 +54,19 @@ One table. Every item has `PK = USER#<cognito sub>`.
 | categoryId | string | Points to a category |
 | source | string | Merchant or payer |
 | note | string | Optional |
+| cashbackRate | number | Optional percent, expenses only. The amount is `baseAmount` × rate, rounded |
 | createdAt, updatedAt | string | ISO timestamps |
 | version | number | Blocks stale edits |
 
 **Category:** `id`, `name`, `type`, `color`, `archived`
 
-**Recurring:** the transaction fields without `date`, plus `frequency` (`weekly`, `monthly`, `yearly`), `startDate`, `nextDate`, `active`. The browser posts due entries with the ID `r_<recurringId>_<date>`, so each is created once.
+**Recurring:** the transaction fields without `date`, plus `frequency` (`weekly`, `biweekly`, `monthly`, `yearly`), `startDate`, `nextDate`, `active`. The browser posts due entries with the ID `r_<recurringId>_<date>`, so each is created once.
 
 **Budget:** `amount`, a monthly limit in the base currency
 
 **Settings:** `baseCurrency`, `timezone`, `schemaVersion`. Lock the base currency once transactions exist.
 
-**Dashboard:** `version`, `widgets[]`, where each widget has `id`, `type`, `size` (`half` or `full`) and `config`. Array order is display order.
+**Dashboard:** `version`, `widgets[]`, where each widget has `id`, `type`, `size` (`quarter`, `half` or `full`) and `config`. Array order is display order.
 
 ## Configuration
 **DynamoDB**

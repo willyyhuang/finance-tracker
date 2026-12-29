@@ -6,7 +6,7 @@ import type { Frequency, Recurring } from '../lib/types';
 import { Dot, Empty, Field, Modal, Money, PageHeader } from '../ui/controls';
 import { EntryFields, useEntryDraft } from '../ui/EntryFields';
 
-const FREQUENCIES: [Frequency, string][] = [['weekly', 'Weekly'], ['monthly', 'Monthly'], ['yearly', 'Yearly']];
+const FREQUENCIES: [Frequency, string][] = [['weekly', 'Weekly'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Monthly'], ['yearly', 'Yearly']];
 
 export function RecurringPage() {
   const { data, baseCurrency } = useStore();

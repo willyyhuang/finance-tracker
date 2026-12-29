@@ -69,8 +69,12 @@ From now on, sign in with your passkey only. Cognito requires passwords to stay 
 | To do this | Do this |
 |---|---|
 | Add an entry | Press `N` or select **Add** |
-| Rearrange the dashboard | Select the sliders button at the top right of **Overview** |
+| Rearrange the dashboard | Select the sliders button at the top right of **Overview**. Widgets can be ¼, ½ or full width. A widget grows if needed to fill its row |
 | Add a category | Type a new name in the **Category** box, or use **Categories**, then **New** |
+| Track cashback | Fill in **Cashback %** on an expense. See yearly totals in **Cashback earned** |
+| Change many entries at once | **Transactions**, then **Select**, tick entries and choose **Edit** |
+| See a category's entries | Point at or tap a slice or name in **Categories** |
+| See a day's entries | Point at or tap a day in the **Spending calendar** box |
 | Set a budget | **Categories**, then select an expense category |
 | Repeat an entry | **Recurring**, then **New** |
 | Import a CSV | **Transactions**, then **Import** |
