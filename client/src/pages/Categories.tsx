@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Archive, ArchiveRestore, Plus } from 'lucide-react';
+import { Archive, ArchiveRestore, Plus, Trash2 } from 'lucide-react';
 import { newItem, useStore } from '../data/store';
 import { formatMoney, parseNumber, toInput, toMinor } from '../lib/money';
 import type { Budget, Category, EntryType } from '../lib/types';
@@ -45,6 +45,17 @@ function CategoryDialog({ category, type, onClose }: { category?: Category; type
   const [color, setColor] = useState(category?.color ?? PALETTE[0]);
   const [limit, setLimit] = useState(budget ? toInput(budget.amount, baseCurrency) : '');
   const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const used = !!category && [...data.transactions, ...data.recurring].some(e => e.categoryId === category.id);
+
+  async function destroy() {
+    if (!confirming) return setConfirming(true);
+    setBusy(true);
+    const ok = await remove('category', category!.id, 'Deleted')
+      && (!budget || await remove('budget', budget.id));
+    setBusy(false);
+    if (ok) onClose();
+  }
 
   async function persist(archived: boolean) {
     setBusy(true);
@@ -77,9 +88,18 @@ function CategoryDialog({ category, type, onClose }: { category?: Category; type
         )}
         <div className="row between">
           {category ? (
-            <button type="button" className="button" disabled={busy} onClick={() => persist(!category.archived)}>
-              {category.archived ? <><ArchiveRestore size={16} /> Restore</> : <><Archive size={16} /> Archive</>}
-            </button>
+            <div className="row">
+              {!used && (
+                <button type="button" className="button danger" disabled={busy} onClick={destroy}>
+                  <Trash2 size={16} /> {confirming ? 'Confirm delete' : 'Delete'}
+                </button>
+              )}
+              {(used || category.archived) && (
+                <button type="button" className="button" disabled={busy} onClick={() => persist(!category.archived)}>
+                  {category.archived ? <><ArchiveRestore size={16} /> Restore</> : <><Archive size={16} /> Archive</>}
+                </button>
+              )}
+            </div>
           ) : <span />}
           <button className="button primary" disabled={busy}>Save</button>
         </div>

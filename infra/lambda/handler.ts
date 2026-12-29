@@ -23,6 +23,9 @@ export async function handler(event: any) {
   const { kind, id } = event.pathParameters ?? {};
   if (method === 'DELETE') {
     if (!isKind(kind) || !schemas[kind].deletable || !isId(id)) return reply(400, { error: 'Invalid item' });
+    if (kind === 'category' && await categoryInUse(PK, id as string)) {
+      return reply(409, { error: 'This category is in use. Archive it instead.' });
+    }
     await db.send(new DeleteCommand({ TableName, Key: { PK, SK: sortKey(kind, id) } }));
     return reply(200, {});
   }
@@ -56,6 +59,15 @@ async function listItems(PK: string) {
   });
   for await (const page of pages) items.push(...(page.Items ?? []));
   return items;
+}
+
+async function categoryInUse(PK: string, id: string) {
+  const pages = paginateQuery({ client: db }, {
+    TableName, ConsistentRead: true, KeyConditionExpression: 'PK = :pk', FilterExpression: 'categoryId = :c',
+    ExpressionAttributeValues: { ':pk': PK, ':c': id },
+  });
+  for await (const page of pages) if (page.Count) return true;
+  return false;
 }
 
 function buildItem(PK: string, kind: Kind, id: string, fields: object, version: number, createdAt?: unknown) {

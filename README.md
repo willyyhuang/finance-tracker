@@ -75,6 +75,7 @@ From now on, sign in with your passkey only. Cognito requires passwords to stay 
 | Change many entries at once | **Transactions**, then **Select**, tick entries and choose **Edit** |
 | See a category's entries | Point at or tap a slice or name in **Categories** |
 | See a day's entries | Point at or tap a day in the **Spending calendar** box |
+| Remove a category | **Categories**, then select it. **Delete** shows if nothing uses it. Otherwise **Archive** it |
 | Set a budget | **Categories**, then select an expense category |
 | Repeat an entry | **Recurring**, then **New** |
 | Import a CSV | **Transactions**, then **Import** |

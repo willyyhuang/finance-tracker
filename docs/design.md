@@ -12,7 +12,7 @@ A self-deployed income and expense tracker to replace Notion. Each person deploy
 
 ## Features (v1)
 - Add, edit and delete income and expenses, with notes
-- Custom categories (archive instead of delete)
+- Custom categories (delete if unused, otherwise archive)
 - Multiple currencies with a single base-currency total
 - Dashboard widgets and graphs by month and year
 - CSV import (including Notion) and full export
@@ -87,7 +87,7 @@ One table. Every item has `PK = USER#<cognito sub>`.
 
 **API**
 - `GET /items`, `PUT|DELETE /items/{kind}/{id}`, `POST /import` (up to 100 new transactions)
-- Categories, settings and the dashboard cannot be deleted
+- Settings and the dashboard cannot be deleted. A category can be deleted only if no transaction or recurring entry uses it; otherwise archive it
 - Follow `LastEvaluatedKey` when loading (1 MB per query page)
 - Check `version` on every edit
 

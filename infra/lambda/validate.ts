@@ -27,7 +27,7 @@ const entry = {
 export const schemas = {
   tx: { prefix: 'TX#', deletable: true, fields: { ...entry, date } },
   category: {
-    prefix: 'CAT#', deletable: false,
+    prefix: 'CAT#', deletable: true,
     fields: { name: str(60), type, color: matches(/^#[0-9a-fA-F]{6}$/), archived: bool },
   },
   recurring: {
