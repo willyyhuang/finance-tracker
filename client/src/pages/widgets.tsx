@@ -1,10 +1,10 @@
 import { FC, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { useStore } from '../data/store';
-import { Period, addMonths, daysInMonth, formatDay, formatMonth, monthsBetween, periodSpan, rangeSpan, shiftPeriod } from '../lib/dates';
+import { Period, addMonths, daysInMonth, formatDate, formatDay, formatMonth, monthsBetween, periodSpan, rangeSpan, shiftPeriod } from '../lib/dates';
 import { formatCompact, formatMoney } from '../lib/money';
 import { byMonth, cashbackOf, cumulativeByDay, groupTotals, newestFirst, ofType, sum, totalCashback, totals, within } from '../lib/stats';
-import type { EntryType, Range, Widget } from '../lib/types';
+import type { Category, EntryType, Range, Widget } from '../lib/types';
 import { CategoryBreakdown } from '../ui/CategoryBreakdown';
 import { Chart, Progress } from '../ui/charts';
 import { Dot, Empty } from '../ui/controls';
@@ -166,6 +166,52 @@ function Cashback(props: Props) {
   );
 }
 
+function Spotlight(props: Props) {
+  const { scoped, data, baseCurrency } = useScoped(props, 'all');
+  const ids = new Set(props.widget.config.categoryIds);
+  const picked = data.categories.filter(c => ids.has(c.id));
+  const entries = ofType(scoped, 'expense').filter(t => ids.has(t.categoryId)).sort(newestFirst);
+  const { shown, toggle } = useExpand(entries, 6);
+  if (!picked.length) return <Empty title="No category picked"><span>Customize the dashboard to pick one or more.</span></Empty>;
+  if (!entries.length) return <Empty title="No spending in this range" />;
+  const first = entries[entries.length - 1].date;
+  const last = entries[0].date;
+  const total = sum(entries);
+  return (
+    <>
+      <div>
+        <strong className="big">{formatMoney(total, baseCurrency)}</strong>
+        <p className="muted">
+          {entries.length} {entries.length === 1 ? 'entry' : 'entries'} · {first === last ? formatDate(first) : `${formatDate(first)} – ${formatDate(last)}`}
+        </p>
+      </div>
+      {picked.length > 1 && (
+        <ul className="ranked">
+          {groupTotals(entries, t => t.categoryId).map(g => {
+            const category = picked.find(c => c.id === g.key)!;
+            return (
+              <li key={g.key}>
+                <div className="row between">
+                  <span className="truncate"><Dot color={category.color} /> {category.name}</span>
+                  <span className="money">{formatMoney(g.total, baseCurrency)}</span>
+                </div>
+                <Progress ratio={g.total / total} color={category.color} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <TransactionList transactions={shown} />
+      {toggle}
+    </>
+  );
+}
+
+function spotlightTitle(widget: Widget, categories: Category[]) {
+  const names = categories.filter(c => widget.config.categoryIds?.includes(c.id)).map(c => c.name);
+  return names.length > 2 ? `${names[0]} + ${names.length - 1} more` : names.join(' & ');
+}
+
 function TopMerchants(props: Props) {
   const { scoped } = useScoped(props);
   const groups = groupTotals(ofType(scoped, 'expense').filter(t => t.source), t => t.source!.trim());
@@ -281,7 +327,15 @@ function Recent() {
 
 const QuickAdd = () => <TransactionForm keepOpen />;
 
-export interface WidgetDef { title: string; component: FC<Props>; ranged?: boolean; typed?: boolean; bare?: boolean }
+export interface WidgetDef {
+  title: string;
+  component: FC<Props>;
+  ranged?: boolean;
+  typed?: boolean;
+  bare?: boolean;
+  categorized?: boolean;
+  heading?: (widget: Widget, categories: Category[]) => string;
+}
 
 export const WIDGETS: Record<string, WidgetDef> = {
   summary: { title: 'Summary', component: Summary, bare: true },
@@ -289,6 +343,7 @@ export const WIDGETS: Record<string, WidgetDef> = {
   breakdown: { title: 'Categories', component: Breakdown, ranged: true, typed: true },
   savingRate: { title: 'Saving rate', component: SavingRate, ranged: true },
   cashback: { title: 'Cashback earned', component: Cashback, ranged: true },
+  spotlight: { title: 'Category spotlight', component: Spotlight, ranged: true, categorized: true, heading: spotlightTitle },
   recent: { title: 'Recent transactions', component: Recent },
   quickAdd: { title: 'Quick add', component: QuickAdd },
   categoryTrend: { title: 'Category over time', component: CategoryTrend, ranged: true, typed: true },

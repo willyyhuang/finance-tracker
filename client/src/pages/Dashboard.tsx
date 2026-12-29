@@ -5,7 +5,7 @@ import { Period, formatPeriod, shiftPeriod } from '../lib/dates';
 import { ulid } from '../lib/id';
 import { COLUMNS, MEDIUM_UNITS, WIDE_UNITS, fillRows } from '../lib/layout';
 import type { Dashboard as Layout, Range, Widget, WidgetSize } from '../lib/types';
-import { PageHeader, Segmented, TYPE_OPTIONS } from '../ui/controls';
+import { Dot, PageHeader, Segmented, TYPE_OPTIONS } from '../ui/controls';
 import { DEFAULT_WIDGETS, WIDGETS } from './widgets';
 
 const RANGES: [Range, string][] = [
@@ -13,7 +13,10 @@ const RANGES: [Range, string][] = [
   ['last12', 'Last 12 months'], ['all', 'All time'],
 ];
 const SIZES: [WidgetSize, string][] = [['quarter', '¼'], ['half', '½'], ['full', 'Full']];
-const TRENDS = ['incomeExpense', 'savingRate', 'categoryTrend'];
+const DEFAULT_RANGES: Record<string, Range> = {
+  incomeExpense: 'last12', savingRate: 'last12', categoryTrend: 'last12', cashback: 'year', spotlight: 'all',
+};
+const MAX_PICKED = 20;
 
 export function Dashboard() {
   const { data, today, save } = useStore();
@@ -29,6 +32,13 @@ export function Dashboard() {
   const visible = widgets.filter(w => Object.hasOwn(WIDGETS, w.type));
   const wide = fillRows(visible.map(w => WIDE_UNITS[w.size]));
   const medium = fillRows(visible.map(w => MEDIUM_UNITS[w.size]));
+
+  const expenseCategories = data.categories.filter(c => c.type === 'expense').sort((a, b) => a.name.localeCompare(b.name));
+  const toggleCategory = (widget: Widget, id: string) => {
+    const current = expenseCategories.map(c => c.id).filter(c => widget.config.categoryIds?.includes(c));
+    const categoryIds = current.includes(id) ? current.filter(c => c !== id) : [...current, id].slice(0, MAX_PICKED);
+    update(widget.id, { config: { ...widget.config, categoryIds } });
+  };
 
   const update = (id: string, patch: Partial<Widget>) => setDraft(widgets.map(w => w.id === id ? { ...w, ...patch } : w));
   const move = (index: number, step: number) => {
@@ -85,7 +95,7 @@ export function Dashboard() {
             <section key={widget.id} className={`widget span-${wide[position]} md-span-${medium[position]} ${bare ? 'bare' : 'card'} ${editing ? 'editing' : ''}`}>
               {(!bare || editing) && (
                 <header className="row between">
-                  <h2>{def.title}</h2>
+                  <h2 className="truncate">{def.heading?.(widget, data.categories) || def.title}</h2>
                   {editing && (
                     <div className="row tight">
                       <button className="icon-button" aria-label="Move up" disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={15} /></button>
@@ -99,7 +109,7 @@ export function Dashboard() {
                 <div className="row">
                   <Segmented label="Width" value={widget.size} options={SIZES} onChange={size => update(widget.id, { size })} />
                   {def.ranged && (
-                    <select className="compact" aria-label="Range" value={widget.config.range ?? (TRENDS.includes(widget.type) ? 'last12' : widget.type === 'cashback' ? 'year' : 'period')}
+                    <select className="compact" aria-label="Range" value={widget.config.range ?? DEFAULT_RANGES[widget.type] ?? 'period'}
                       onChange={e => update(widget.id, { config: { ...widget.config, range: e.target.value as Range } })}>
                       {RANGES.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
                     </select>
@@ -108,6 +118,16 @@ export function Dashboard() {
                     <Segmented label="Type" value={widget.config.type ?? 'expense'} options={TYPE_OPTIONS}
                       onChange={type => update(widget.id, { config: { ...widget.config, type } })} />
                   )}
+                </div>
+              )}
+              {editing && def.categorized && (
+                <div className="picker" role="group" aria-label="Categories to show">
+                  {expenseCategories.map(c => (
+                    <button type="button" key={c.id} className="chip" aria-pressed={!!widget.config.categoryIds?.includes(c.id)}
+                      onClick={() => toggleCategory(widget, c.id)}>
+                      <Dot color={c.color} /> {c.name}
+                    </button>
+                  ))}
                 </div>
               )}
               <div className="widget-body" inert={editing}><Body widget={widget} period={period} /></div>

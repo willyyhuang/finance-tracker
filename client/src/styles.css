@@ -125,6 +125,10 @@ kbd { font: 500 0.7rem ui-monospace, monospace; border: 1px solid currentColor; 
 .chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.7rem; font-size: 0.82rem; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; }
 .chip:hover { border-color: var(--accent); color: var(--accent); }
 
+.picker { display: flex; flex-wrap: wrap; gap: 0.35rem; max-height: 7.5rem; overflow-y: auto; }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); font-weight: 550; }
+.widget > header h2 { min-width: 0; }
+
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 .stat { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.15rem; box-shadow: var(--shadow); }
 .card .stat { background: var(--soft); border-color: transparent; box-shadow: none; }

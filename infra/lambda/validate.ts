@@ -16,7 +16,7 @@ export const isId = matches(/^[A-Za-z0-9_-]{1,80}$/);
 const widget: Check = v => {
   const w = v as Record<string, unknown>;
   return !!w && typeof w === 'object' && isId(w.id) && str(40)(w.type) && oneOf('quarter', 'half', 'full')(w.size)
-    && typeof w.config === 'object' && JSON.stringify(w.config).length <= 500;
+    && typeof w.config === 'object' && JSON.stringify(w.config).length <= 2000;
 };
 
 const entry = {

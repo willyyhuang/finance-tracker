@@ -21,7 +21,7 @@ export interface Category extends Meta { name: string; type: EntryType; color: s
 export interface Recurring extends Entry, Meta { frequency: Frequency; startDate: string; nextDate: string; active: boolean }
 export interface Budget extends Meta { amount: number }
 export interface Settings extends Meta { baseCurrency: string; timezone: string; schemaVersion: 1 }
-export interface Widget { id: string; type: string; size: WidgetSize; config: { range?: Range; type?: EntryType } }
+export interface Widget { id: string; type: string; size: WidgetSize; config: { range?: Range; type?: EntryType; categoryIds?: string[] } }
 export interface Dashboard extends Meta { widgets: Widget[] }
 
 export interface Data {
