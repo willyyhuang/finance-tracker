@@ -101,7 +101,7 @@ function GoalDialog({ goal, onClose }: { goal?: Goal; onClose: () => void }) {
   return (
     <Modal title={goal ? 'Edit goal' : 'New goal'} onClose={onClose}>
       <form className="stack" onSubmit={submit}>
-        <Field label="Name"><input value={name} maxLength={60} required autoFocus placeholder="Japan trip" onChange={e => setName(e.target.value)} /></Field>
+        <Field label="Name"><input value={name} maxLength={60} required autoFocus placeholder="Name your goal" onChange={e => setName(e.target.value)} /></Field>
         <Field label={`Target (${baseCurrency})`}><input inputMode="decimal" required value={target} onChange={e => setTarget(e.target.value)} /></Field>
         <Field label="Saved so far"><input inputMode="decimal" placeholder="0" value={saved} onChange={e => setSaved(e.target.value)} /></Field>
         <Field label="Target date"><input type="date" required min={goal ? undefined : today} value={targetDate} onChange={e => setTargetDate(e.target.value)} /></Field>

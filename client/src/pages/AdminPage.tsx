@@ -38,7 +38,7 @@ export function AdminPage() {
     <>
       <PageHeader title="Admin" />
       <form className="invite" onSubmit={submit}>
-        <input type="email" required maxLength={128} placeholder="friend@example.com" aria-label="Email to invite"
+        <input type="email" required maxLength={128} placeholder="name@example.com" aria-label="Email to invite"
           value={email} onChange={e => setEmail(e.target.value)} />
         <button className="button primary" disabled={busy}><UserPlus size={16} /> Invite</button>
       </form>
