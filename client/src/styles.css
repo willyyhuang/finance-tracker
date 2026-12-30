@@ -105,6 +105,8 @@ kbd { font: 500 0.7rem ui-monospace, monospace; border: 1px solid currentColor; 
 .page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; }
 .stepper { display: flex; align-items: center; gap: 0.15rem; }
 .stepper span { min-width: 8.5rem; text-align: center; font-weight: 550; font-size: 0.9rem; }
+.overview :is(.button, .icon-button, .segmented) { height: 2.25rem; }
+.overview .icon-button.bordered { width: 2.25rem; }
 .offline { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; color: var(--warn); font-size: 0.85rem; }
 .fab { display: none; }
 
