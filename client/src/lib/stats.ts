@@ -44,6 +44,10 @@ export function cumulativeByDay(txs: Transaction[], month: string, days: number)
 
 const normalize = (s?: string) => (s ?? '').trim().toLowerCase();
 
+export const lastAtMerchant = (txs: Transaction[], source: string, type: EntryType) => normalize(source)
+  ? txs.filter(t => t.type === type && !t.missing && normalize(t.source) === normalize(source)).sort(newestFirst)[0]
+  : undefined;
+
 export const findDuplicate = (txs: Transaction[], entry: Entry & { date: string; id?: string }) => txs.find(t =>
   t.id !== entry.id && t.date === entry.date && t.type === entry.type && t.amount === entry.amount
   && t.currency === entry.currency && normalize(t.source) === normalize(entry.source));

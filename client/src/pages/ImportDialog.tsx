@@ -3,8 +3,8 @@ import { FileUp } from 'lucide-react';
 import { newItem, useStore } from '../data/store';
 import { DateOrder, FIELDS, Field as CsvField, ImportRow, Mapping, guessMapping, parseCsv, toImportRow } from '../lib/csv';
 import { ulid } from '../lib/id';
-import { describeMissing, isIncomplete } from '../lib/review';
-import { findDuplicate } from '../lib/stats';
+import { describeMissing, isIncomplete, stillMissing } from '../lib/review';
+import { findDuplicate, lastAtMerchant } from '../lib/stats';
 import type { Category, EntryType, Transaction } from '../lib/types';
 import { Field, Modal, Segmented, TYPE_OPTIONS } from '../ui/controls';
 
@@ -25,6 +25,13 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [header = [], ...body] = rows;
 
+  function fillCategory(row: ImportRow): ImportRow {
+    if (!row.missing?.includes('category')) return row;
+    const match = lastAtMerchant(data.transactions, row.source ?? '', row.type);
+    const category = data.categories.find(c => c.id === match?.categoryId);
+    return category ? { ...row, category: category.name, missing: stillMissing(row.missing, { categoryId: category.id }) } : row;
+  }
+
   async function read(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -33,7 +40,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     setMapping(guessMapping(parsed[0] ?? []));
   }
 
-  const results = body.map(cells => toImportRow(cells, { mapping, baseCurrency, dateOrder, defaultType }));
+  const results = body.map(cells => fillCategory(toImportRow(cells, { mapping, baseCurrency, dateOrder, defaultType })));
   const ids = new Set([...data.transactions, ...data.incomplete].map(t => t.id));
   const isDuplicate = (r: ImportRow) => (!!r.id && ids.has(r.id))
     || (!isIncomplete(r) && !!findDuplicate(data.transactions, { ...r, categoryId: '' }));

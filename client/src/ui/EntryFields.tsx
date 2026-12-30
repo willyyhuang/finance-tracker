@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../data/store';
 import { formatMoney, parseNumber, toInput, toMinor } from '../lib/money';
-import { cashbackOf } from '../lib/stats';
+import { cashbackOf, lastAtMerchant } from '../lib/stats';
 import type { Entry, EntryType } from '../lib/types';
 import { CategoryPicker } from './CategoryPicker';
 import { CurrencySelect, Field, Segmented, TYPE_OPTIONS } from './controls';
@@ -15,6 +15,7 @@ export function useEntryDraft(initial?: Partial<Entry>) {
     currency,
     baseAmount: initial?.baseAmount ? toInput(initial.baseAmount, baseCurrency) : '',
     categoryId: initial?.categoryId ?? '',
+    previousCategoryId: '',
     cashback: initial?.cashbackRate ? String(initial.cashbackRate) : '',
     source: initial?.source ?? '',
     note: initial?.note ?? '',
@@ -23,7 +24,9 @@ export function useEntryDraft(initial?: Partial<Entry>) {
   const categories = data.categories
     .filter(c => c.type === draft.type && (!c.archived || c.id === initial?.categoryId))
     .sort((a, b) => a.name.localeCompare(b.name));
-  const categoryId = categories.some(c => c.id === draft.categoryId) ? draft.categoryId : categories[0]?.id ?? '';
+  const match = lastAtMerchant(data.transactions, draft.source, draft.type);
+  const categoryId = [draft.categoryId, match?.categoryId, draft.previousCategoryId]
+    .find(id => categories.some(c => c.id === id)) ?? categories[0]?.id ?? '';
   const foreign = draft.currency !== baseCurrency;
   const amount = toMinor(parseNumber(draft.amount), draft.currency);
   const rate = draft.type === 'expense' && draft.cashback.trim() ? parseNumber(draft.cashback) : 0;
