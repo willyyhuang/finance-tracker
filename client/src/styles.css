@@ -177,6 +177,8 @@ kbd { font: 500 0.7rem ui-monospace, monospace; border: 1px solid currentColor; 
 .slice-button > .truncate { flex: 1; text-align: left; }
 .big { font-size: 1.55rem; font-weight: 650; letter-spacing: -0.03em; }
 .hint { font-size: 0.85rem; }
+.link { padding: 0; background: none; border: 0; text-align: left; font-weight: 550; }
+.link:hover { color: var(--accent); }
 .more { align-self: flex-start; padding: 0; background: none; border: 0; color: var(--accent); font-size: 0.85rem; font-weight: 550; }
 .dot { width: 9px; height: 9px; flex: none; }
 .ranked { display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.9rem; }

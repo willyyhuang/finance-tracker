@@ -21,6 +21,7 @@ export interface Entry {
 export interface Transaction extends Entry, Meta { date: string; missing?: MissingField[] }
 export interface Category extends Meta { name: string; type: EntryType; color: string; archived: boolean }
 export interface Recurring extends Entry, Meta { frequency: Frequency; startDate: string; nextDate: string; active: boolean }
+export interface Goal extends Meta { name: string; target: number; saved: number; targetDate: string }
 export interface Budget extends Meta { amount: number }
 export interface Settings extends Meta { baseCurrency: string; timezone: string; schemaVersion: 1; dateFormat?: DateFormat }
 export interface Widget { id: string; type: string; size: WidgetSize; config: { range?: Range; type?: EntryType; categoryIds?: string[] } }
@@ -32,11 +33,12 @@ export interface Data {
   categories: Category[];
   recurring: Recurring[];
   budgets: Budget[];
+  goals: Goal[];
   settings?: Settings;
   dashboard?: Dashboard;
 }
 
-export type Kind = 'tx' | 'category' | 'recurring' | 'budget' | 'settings' | 'dashboard';
+export type Kind = 'tx' | 'category' | 'recurring' | 'budget' | 'goal' | 'settings' | 'dashboard';
 export type RawItem = Meta & { SK: string } & Record<string, unknown>;
 
 export interface User { email: string; status: string; enabled: boolean; createdAt?: string }

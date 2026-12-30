@@ -6,6 +6,7 @@ const oneOf = (...values: unknown[]): Check => v => values.includes(v);
 const matches = (re: RegExp): Check => v => typeof v === 'string' && re.test(v);
 const cents: Check = v => Number.isSafeInteger(v) && (v as number) > 0;
 const percent: Check = v => typeof v === 'number' && v > 0 && v <= 100;
+const savedCents: Check = v => Number.isSafeInteger(v) && (v as number) >= 0;
 const bool: Check = v => typeof v === 'boolean';
 const date: Check = v => matches(/^\d{4}-\d{2}-\d{2}$/)(v) && !Number.isNaN(Date.parse(v as string))
   && new Date(v as string).toISOString().startsWith(v as string);
@@ -48,6 +49,7 @@ export const schemas = {
     prefix: 'REC#', deletable: true,
     fields: { ...entry, frequency: oneOf('weekly', 'biweekly', 'monthly', 'yearly'), startDate: date, nextDate: date, active: bool },
   },
+  goal: { prefix: 'GOAL#', deletable: true, fields: { name: str(60), target: cents, saved: savedCents, targetDate: date } },
   budget: { prefix: 'BUD#', deletable: true, fields: { amount: cents } },
   settings: {
     prefix: 'SETTINGS', deletable: false,

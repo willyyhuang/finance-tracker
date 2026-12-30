@@ -40,6 +40,7 @@ One table. Every item has `PK = USER#<cognito sub>`.
 | Dashboard | `DASHBOARD` |
 | Recurring entry | `REC#<id>` |
 | Budget | `BUD#<categoryId>` |
+| Savings goal | `GOAL#<id>` |
 
 **Transaction**
 
@@ -62,6 +63,8 @@ One table. Every item has `PK = USER#<cognito sub>`.
 **Category:** `id`, `name`, `type`, `color`, `archived`
 
 **Recurring:** the transaction fields without `date`, plus `frequency` (`weekly`, `biweekly`, `monthly`, `yearly`), `startDate`, `nextDate`, `active`. The browser posts due entries with the ID `r_<recurringId>_<date>`, so each is created once.
+
+**Goal:** `name`, `target`, `saved` (updated by hand), `targetDate`
 
 **Budget:** `amount`, a monthly limit in the base currency
 

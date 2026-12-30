@@ -8,6 +8,7 @@ import type { Category, EntryType, Range, Widget } from '../lib/types';
 import { CategoryBreakdown } from '../ui/CategoryBreakdown';
 import { Chart, Progress } from '../ui/charts';
 import { Dot, Empty } from '../ui/controls';
+import { Goals } from '../ui/Goals';
 import { SpendingCalendar } from '../ui/SpendingCalendar';
 import { TransactionForm } from '../ui/TransactionForm';
 import { TransactionList } from '../ui/TransactionList';
@@ -344,6 +345,7 @@ export const WIDGETS: Record<string, WidgetDef> = {
   savingRate: { title: 'Saving rate', component: SavingRate, ranged: true },
   cashback: { title: 'Cashback earned', component: Cashback, ranged: true },
   spotlight: { title: 'Category spotlight', component: Spotlight, ranged: true, categorized: true, heading: spotlightTitle },
+  goals: { title: 'Savings goals', component: Goals },
   recent: { title: 'Recent transactions', component: Recent },
   quickAdd: { title: 'Quick add', component: QuickAdd },
   categoryTrend: { title: 'Category over time', component: CategoryTrend, ranged: true, typed: true },

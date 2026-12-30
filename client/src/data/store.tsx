@@ -7,7 +7,7 @@ import type { Api, Category, Data, Kind, RawItem, Recurring, Settings, Transacti
 
 const KEY = ['items'];
 const PREFIXES: Record<Kind, string> = {
-  tx: 'TX#', category: 'CAT#', recurring: 'REC#', budget: 'BUD#', settings: 'SETTINGS', dashboard: 'DASHBOARD',
+  tx: 'TX#', category: 'CAT#', recurring: 'REC#', budget: 'BUD#', goal: 'GOAL#', settings: 'SETTINGS', dashboard: 'DASHBOARD',
 };
 const IMPORT_BATCH = 100;
 const EDIT_BATCH = 10;
@@ -18,7 +18,7 @@ export function toData(items: RawItem[]): Data {
   const transactions = of<Transaction>('tx');
   return {
     transactions: transactions.filter(t => !isIncomplete(t)), incomplete: transactions.filter(isIncomplete),
-    categories: of('category'), recurring: of('recurring'), budgets: of('budget'),
+    categories: of('category'), recurring: of('recurring'), budgets: of('budget'), goals: of('goal'),
     settings: of<Data['settings']>('settings')[0], dashboard: of<Data['dashboard']>('dashboard')[0],
   };
 }

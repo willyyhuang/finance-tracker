@@ -1,5 +1,5 @@
 import type { Span } from './dates';
-import type { Entry, EntryType, Transaction } from './types';
+import type { Entry, EntryType, Goal, Transaction } from './types';
 
 export const within = (txs: Transaction[], { from, to }: Span) => txs.filter(t => t.date >= from && t.date <= to);
 export const sum = (txs: Transaction[]) => txs.reduce((total, t) => total + t.baseAmount, 0);
@@ -40,6 +40,11 @@ export function cumulativeByDay(txs: Transaction[], month: string, days: number)
     running += sum(txs.filter(t => t.date === date));
     return running;
   });
+}
+
+export function monthlyNeed({ target, saved, targetDate }: Pick<Goal, 'target' | 'saved' | 'targetDate'>, today: string) {
+  const months = (+targetDate.slice(0, 4) - +today.slice(0, 4)) * 12 + +targetDate.slice(5, 7) - +today.slice(5, 7);
+  return Math.ceil(Math.max(target - saved, 0) / Math.max(months, 1));
 }
 
 const normalize = (s?: string) => (s ?? '').trim().toLowerCase();

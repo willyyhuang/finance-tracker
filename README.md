@@ -47,7 +47,8 @@ The app follows your device's light or dark setting.
 - Many currencies, totalled in one base currency
 - A dashboard you can rearrange, with charts by month and year
 - A spending calendar, and a spotlight on chosen categories such as a trip
-- Monthly budgets, cashback tracking and duplicate warnings
+- Monthly budgets, savings goals, card cashback presets and duplicate warnings
+- The category fills in from your last visit to a merchant
 - Weekly, bi-weekly, monthly and yearly recurring entries
 - Search, filters and bulk editing
 - CSV import (including Notion exports) that flags gaps for you to fix, CSV export and JSON backup
@@ -124,6 +125,7 @@ From now on, sign in with your passkey only. Cognito requires passwords to stay 
 | Track a trip or project | Give it its own category. In **Customize**, add **Category spotlight** and pick it |
 | See a category's transactions | **Categories**, then the number next to it |
 | Change how dates look | **Settings**, then **Date format** |
+| Save toward a goal | In **Customize**, add **Savings goals**, then **New goal** and **Add money** |
 | Set a budget | **Categories**, then select an expense category |
 | Repeat an entry | **Recurring**, then **New** |
 | Import a CSV | **Transactions**, then **Import** |
