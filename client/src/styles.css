@@ -101,7 +101,7 @@ kbd { font: 500 0.7rem ui-monospace, monospace; border: 1px solid currentColor; 
 .sidebar a { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.7rem; border-radius: 9px; color: var(--muted); font-weight: 500; }
 .sidebar a:hover { color: var(--text); background: var(--soft); }
 .sidebar a[aria-current="page"] { color: var(--text); background: var(--soft); }
-.content { width: 100%; max-width: 1080px; margin: 0 auto; padding: 2rem 2rem 4rem; }
+.content { width: 100%; min-width: 0; padding: 2rem 2rem 4rem; }
 .page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; }
 .stepper { display: flex; align-items: center; gap: 0.15rem; }
 .stepper span { min-width: 8.5rem; text-align: center; font-weight: 550; font-size: 0.9rem; }
@@ -183,10 +183,10 @@ kbd { font: 500 0.7rem ui-monospace, monospace; border: 1px solid currentColor; 
 .progress .track { fill: var(--soft); }
 .progress .fill:not([fill]) { fill: var(--accent); }
 .progress .over { fill: var(--negative); }
-.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 27rem; align-self: center; text-align: center; }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; text-align: center; }
 .weekday { font-size: 0.75rem; color: var(--muted); }
 .day { position: relative; }
-.day-cell { position: relative; width: 100%; height: 2.6rem; border: 0; border-radius: 9px; background: var(--soft); font-size: 0.82rem; }
+.day-cell { position: relative; width: 100%; height: clamp(2.4rem, 11cqw, 5.5rem); border: 0; border-radius: 9px; background: var(--soft); font-size: clamp(0.82rem, 2.6cqw, 1rem); }
 .day-cell i { position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; translate: -50%; border-radius: 99px; background: currentColor; opacity: 0.55; }
 .day-cell.heat-1 { background: color-mix(in srgb, var(--accent) 18%, var(--soft)); }
 .day-cell.heat-2 { background: color-mix(in srgb, var(--accent) 34%, var(--soft)); }
