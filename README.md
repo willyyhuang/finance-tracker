@@ -47,7 +47,7 @@ The app follows your device's light or dark setting.
 - Many currencies, totalled in one base currency
 - A dashboard you can rearrange, with charts by month and year
 - A spending calendar, and a spotlight on chosen categories such as a trip
-- Monthly budgets, savings goals, card cashback presets and duplicate warnings
+- Monthly budgets, savings goals, cashback tracking and duplicate warnings
 - The category fills in from your last visit to a merchant
 - Weekly, bi-weekly, monthly and yearly recurring entries
 - Search, filters and bulk editing
@@ -184,12 +184,21 @@ This keeps your database, user pool, website bucket and logs, so you do not lose
 | Folder | Contents |
 |---|---|
 | `client/` | React app (Vite) |
+| `client/demo/` | The app with made-up data, for local work |
 | `infra/` | AWS CDK stack and Lambda API |
 | `docs/` | [Design notes](docs/design.md) |
 
 ```sh
-(cd client && npm test)            # unit tests
-(cd client && npm run build)       # type check and build
-(cd infra && npm run typecheck)    # type check the AWS code
+npm run setup   # install everything and create infra/config.ts if missing
+npm run dev     # open the app with made-up data, no AWS or sign-in needed
+npm run check   # lint, type check and unit tests
 ```
-Run `npm install` in each folder first. The type check needs `infra/config.ts`. Sign-in does not work on `localhost`, because passkeys are tied to the deployed address.
+
+| Command | What it does |
+|---|---|
+| `npm run lint` | Lints with [oxlint](https://oxc.rs/docs/guide/usage/linter) |
+| `npm run lint:fix` | Fixes what it safely can |
+| `npm run build` | Builds the app |
+| `npm run deploy` | Runs `deploy.sh` |
+
+Demo data resets when you reload. Sign-in does not work on `localhost`, because passkeys are tied to the deployed address.

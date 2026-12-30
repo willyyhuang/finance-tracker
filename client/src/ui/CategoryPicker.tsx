@@ -23,7 +23,6 @@ export function CategoryPicker({ type, value, categories, onChange, placeholder 
   const count = matches.length + (canCreate ? 1 : 0);
 
   useEffect(() => { input.current?.setCustomValidity(name ? 'Choose or create a category' : ''); }, [name]);
-  useEffect(() => { setQuery(null); }, [type]);
 
   function close(id?: string) {
     if (id) onChange(id);

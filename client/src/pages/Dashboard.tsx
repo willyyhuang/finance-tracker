@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Calendar1Icon, Check, ChevronLeft, ChevronRight, Plus, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, Plus, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
 import { useStore } from '../data/store';
 import { Period, formatPeriod, shiftPeriod } from '../lib/dates';
 import { ulid } from '../lib/id';

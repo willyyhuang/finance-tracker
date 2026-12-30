@@ -1,0 +1,21 @@
+{
+  "name": "finance-tracker",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "setup": "npm install && npm --prefix client install && npm --prefix infra install && { [ -f infra/config.ts ] || cp infra/config.example.ts infra/config.ts; }",
+    "dev": "npm --prefix client run demo",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "typecheck": "npm --prefix client run typecheck && npm --prefix infra run typecheck",
+    "test": "npm --prefix client test",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "build": "npm --prefix client run build",
+    "deploy": "./deploy.sh"
+  },
+  "devDependencies": {
+    "oxlint": "^1.100.0"
+  }
+}

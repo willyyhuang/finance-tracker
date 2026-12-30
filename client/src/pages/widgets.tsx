@@ -2,7 +2,7 @@ import { FC, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { useStore } from '../data/store';
 import { Period, addMonths, daysInMonth, formatDate, formatDay, formatMonth, monthsBetween, periodSpan, rangeSpan, shiftPeriod } from '../lib/dates';
-import { formatCompact, formatMoney } from '../lib/money';
+import { formatMoney } from '../lib/money';
 import { byMonth, cashbackOf, cumulativeByDay, groupTotals, newestFirst, ofType, sum, totalCashback, totals, within } from '../lib/stats';
 import type { Category, EntryType, Range, Widget } from '../lib/types';
 import { CategoryBreakdown } from '../ui/CategoryBreakdown';

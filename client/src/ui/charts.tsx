@@ -85,21 +85,20 @@ export function Donut({ slices, total, label, active, onHover, onLeave, onSelect
   onHover: (key: string, anchor: Element) => void; onLeave: () => void; onSelect: (key: string, anchor: Element) => void;
 }) {
   const sum = slices.reduce((t, s) => t + s.value, 0) || 1;
-  let offset = 25;
+  const shares = slices.map(s => (s.value / sum) * 100);
+  const offsets = shares.map((_, i) => 25 - shares.slice(0, i).reduce((t, share) => t + share, 0));
   return (
     <svg className="donut" viewBox="0 0 42 42" role="img" aria-label={`${label}: ${total}`}>
       <circle className="track" cx="21" cy="21" r="15.915" />
-      {slices.map(s => {
-        const share = (s.value / sum) * 100;
-        const circle = (
+      {slices.map((s, i) => {
+        const share = shares[i];
+        return (
           <circle key={s.key} cx="21" cy="21" r="15.915" stroke={s.color}
             className={active ? (active === s.key ? 'slice active' : 'slice dimmed') : 'slice'}
             onMouseEnter={e => onHover(s.key, e.currentTarget.ownerSVGElement!)} onMouseLeave={onLeave}
             onClick={e => onSelect(s.key, e.currentTarget.ownerSVGElement!)}
-            strokeDasharray={`${Math.max(share - 0.6, 0.2)} ${100 - Math.max(share - 0.6, 0.2)}`} strokeDashoffset={offset} />
+            strokeDasharray={`${Math.max(share - 0.6, 0.2)} ${100 - Math.max(share - 0.6, 0.2)}`} strokeDashoffset={offsets[i]} />
         );
-        offset -= share;
-        return circle;
       })}
       <text x="21" y="20.5" className="donut-total">{total}</text>
       <text x="21" y="25.5" className="donut-label">{label}</text>

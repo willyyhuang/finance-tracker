@@ -62,7 +62,7 @@ export function EntryFields({ draft, set, categories, categoryId, foreign, badRa
         </Field>
       )}
       <div className="grid-2">
-        <CategoryPicker type={draft.type} value={categoryId} categories={categories} onChange={id => set({ categoryId: id })} />
+        <CategoryPicker key={draft.type} type={draft.type} value={categoryId} categories={categories} onChange={id => set({ categoryId: id })} />
         <Field label={draft.type === 'income' ? 'Payer' : 'Merchant'}>
           <input list="sources" maxLength={200} value={draft.source} onChange={e => set({ source: e.target.value })} />
           <datalist id="sources">{sources.map(s => <option key={s} value={s} />)}</datalist>

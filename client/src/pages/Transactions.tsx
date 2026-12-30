@@ -56,7 +56,10 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
   const toggle = (ids: string[]) => setChecked(current => {
     const next = new Set(current);
     const remove = ids.every(id => next.has(id));
-    for (const id of ids) remove ? next.delete(id) : next.add(id);
+    for (const id of ids) {
+      if (remove) next.delete(id);
+      else next.add(id);
+    }
     return next;
   });
 
