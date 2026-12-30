@@ -183,7 +183,7 @@ kbd { font: 500 0.7rem ui-monospace, monospace; border: 1px solid currentColor; 
 .progress .track { fill: var(--soft); }
 .progress .fill:not([fill]) { fill: var(--accent); }
 .progress .over { fill: var(--negative); }
-.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; text-align: center; }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; width: 100%; text-align: center; }
 .weekday { font-size: 0.75rem; color: var(--muted); }
 .day { position: relative; }
 .day-cell { position: relative; width: 100%; height: clamp(2.4rem, 11cqw, 5.5rem); border: 0; border-radius: 9px; background: var(--soft); font-size: clamp(0.82rem, 2.6cqw, 1rem); }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, Plus, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Calendar1Icon, Check, ChevronLeft, ChevronRight, Plus, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
 import { useStore } from '../data/store';
 import { Period, formatPeriod, shiftPeriod } from '../lib/dates';
 import { ulid } from '../lib/id';
@@ -58,8 +58,9 @@ export function Dashboard() {
     <>
       <PageHeader title="Overview" className="overview">
         <div className="stepper">
-          <button className="icon-button" aria-label="Previous" onClick={() => setAnchor(shiftPeriod(period, -1).anchor)}><ChevronLeft size={18} /></button>
           <span>{formatPeriod(period)}</span>
+          <button className="icon-button" aria-label="Previous" onClick={() => setAnchor(shiftPeriod(period, -1).anchor)}><ChevronLeft size={18} /></button>
+          <button className="button" aria-label="Today" onClick={() => {setAnchor(today)}}>Today</button>
           <button className="icon-button" aria-label="Next" onClick={() => setAnchor(shiftPeriod(period, 1).anchor)}><ChevronRight size={18} /></button>
         </div>
         <Segmented label="Period" value={unit} options={[['month', 'Month'], ['year', 'Year']]} onChange={setUnit} />
