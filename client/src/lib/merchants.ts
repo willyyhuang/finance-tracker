@@ -26,14 +26,24 @@ function distance(a: string, b: string) {
 
 const allowedTypos = (length: number) => length >= 9 ? 2 : length >= 5 ? 1 : 0;
 
-function similarKeys(a: string, b: string) {
-  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
-  const compactShort = short.replaceAll(' ', '');
-  const compactLong = long.replaceAll(' ', '');
+interface Key { words: string; compact: string; letters: string }
+
+function toKey(name: string): Key {
+  const words = keyOf(name);
+  const compact = words.replaceAll(' ', '');
+  return { words, compact, letters: compact.replace(/\d/g, '') };
+}
+
+function similarKeys(a: Key, b: Key) {
+  const [first, second] = a.words.length <= b.words.length ? [a, b] : [b, a];
+  const short = first.words;
+  const long = second.words;
+  const compactShort = first.compact;
+  const compactLong = second.compact;
   if (!compactShort) return false;
   if (compactShort === compactLong) return true;
   if (short.length >= 6 && long.startsWith(`${short} `)) return true;
-  if (compactShort.replace(/\d/g, '') === compactLong.replace(/\d/g, '')) return false;
+  if (first.letters === second.letters) return false;
   const typos = allowedTypos(compactShort.length);
   return compactLong.length - compactShort.length <= typos && distance(compactShort, compactLong) <= typos;
 }
@@ -50,7 +60,7 @@ export function merchantsOf(transactions: Transaction[]): Merchant[] {
 export const signatureOf = (group: Merchant[]) => JSON.stringify(group.map(m => m.name).sort());
 
 export function similarGroups(merchants: Merchant[], dismissed: string[] = []) {
-  const keys = merchants.map(m => keyOf(m.name));
+  const keys = merchants.map(m => toKey(m.name));
   const parent = merchants.map((_, i) => i);
   const root = (i: number): number => parent[i] === i ? i : (parent[i] = root(parent[i]));
   for (let i = 0; i < merchants.length; i++) {
@@ -66,6 +76,6 @@ export function similarGroups(merchants: Merchant[], dismissed: string[] = []) {
 export function suggestMerchant(name: string, merchants: Merchant[]) {
   const typed = name.trim();
   if (!typed || merchants.some(m => m.name === typed)) return undefined;
-  const key = keyOf(typed);
-  return merchants.find(m => similarKeys(key, keyOf(m.name)))?.name;
+  const key = toKey(typed);
+  return merchants.find(m => similarKeys(key, toKey(m.name)))?.name;
 }

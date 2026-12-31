@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { Download, ListChecks, Pencil, Search, Trash2, TriangleAlert, Upload } from 'lucide-react';
 import { useStore } from '../data/store';
 import { SORT_OPTIONS, SortKey, compareBy, matchesSearch, sortsByDate } from '../lib/browse';
@@ -38,6 +38,11 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
   const [sort, setSort] = useState<SortKey>('newest');
   const [reviewing, setReviewing] = useState(false);
 
+  const lookAlikes = useMemo(
+    () => similarGroups(merchantsOf([...data.transactions, ...data.incomplete]), data.settings?.distinctMerchants),
+    [data],
+  );
+  const query = useDeferredValue(search);
   const names = new Map(data.categories.map(c => [c.id, c.name]));
   const all = [...data.transactions, ...data.incomplete];
   const dates = all.map(t => t.date).filter(Boolean);
@@ -49,12 +54,11 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
     (type === 'all' || t.type === type)
     && (!category || t.categoryId === category)
     && t.date.startsWith(month || year)
-    && matchesSearch(t, search, category ? undefined : names.get(t.categoryId)))
+    && matchesSearch(t, query, category ? undefined : names.get(t.categoryId)))
     .sort((a, b) => Number(!!b.missing) - Number(!!a.missing) || compare(a, b));
   const shown = matches.slice(0, limit);
   const groupOf = (t: Transaction) => t.missing ? FIX : sortsByDate(sort) ? t.date.slice(0, 7) : SORTED;
   const headingOf = (group: string) => group === SORTED ? SORT_OPTIONS.find(([key]) => key === sort)![1] : monthHeading(group);
-  const lookAlikes = similarGroups(merchantsOf(all), data.settings?.distinctMerchants);
   const groups = [...new Set(shown.map(groupOf))];
   const complete = matches.filter(t => !isIncomplete(t));
   const { income, expense } = totals(complete);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useStore } from '../data/store';
 import { formatMoney, parseNumber, toInput, toMinor } from '../lib/money';
 import { merchantsOf, suggestMerchant } from '../lib/merchants';
@@ -48,8 +48,8 @@ export function EntryFields({ draft, set, categories, categoryId, foreign, badRa
   autoFocus?: boolean;
 }) {
   const { data, baseCurrency } = useStore();
-  const merchants = merchantsOf(data.transactions);
-  const suggestion = suggestMerchant(draft.source, merchants);
+  const merchants = useMemo(() => merchantsOf(data.transactions), [data]);
+  const suggestion = useMemo(() => suggestMerchant(draft.source, merchants), [draft.source, merchants]);
   return (
     <>
       <Segmented label="Type" value={draft.type} options={TYPE_OPTIONS} onChange={type => set({ type })} />

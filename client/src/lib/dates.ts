@@ -68,8 +68,16 @@ const format = (date: string, options: Intl.DateTimeFormatOptions) =>
 let dateFormat: DateFormat = 'auto';
 export const setDateFormat = (next: DateFormat = 'auto') => { dateFormat = next; };
 
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function formatter(locale: string | undefined, options: Intl.DateTimeFormatOptions) {
+  const key = `${locale}${JSON.stringify(options)}`;
+  let cached = formatters.get(key);
+  if (!cached) formatters.set(key, cached = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }));
+  return cached;
+}
+
 const named = (locale: string | undefined, date: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', ...options, timeZone: 'UTC' }).format(toUtc(date));
+  formatter(locale, { month: 'short', day: 'numeric', ...options }).format(toUtc(date));
 const slashed = (...parts: string[]) => parts.join('/');
 
 const FORMATS: Record<DateFormat, { day: (date: string) => string; full: (date: string) => string }> = {
