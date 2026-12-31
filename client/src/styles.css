@@ -46,6 +46,10 @@ input:focus, select:focus { border-color: var(--accent); outline: 3px solid colo
 input:disabled, select:disabled { opacity: 0.55; }
 input[type="date"] { -webkit-appearance: none; appearance: none; display: block; max-width: 100%; }
 input[type="date"]::-webkit-date-and-time-value { margin: 0; text-align: left; }
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] { display: flex; align-items: center; }
+  input[type="date"]::-webkit-date-and-time-value { flex: 1; min-height: 1.5em; line-height: 1.5; }
+}
 select.compact { width: auto; height: 2rem; font-size: 0.85rem; align-self: flex-start; }
 .field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
 .field > span { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
