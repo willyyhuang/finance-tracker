@@ -53,7 +53,10 @@ export const schemas = {
   budget: { prefix: 'BUD#', deletable: true, fields: { amount: cents } },
   settings: {
     prefix: 'SETTINGS', deletable: false,
-    fields: { baseCurrency: currency, timezone: str(60), schemaVersion: oneOf(1), dateFormat: optional(oneOf('auto', 'mdy', 'dmy', 'iso', 'mdy-num', 'dmy-num')) },
+    fields: {
+      baseCurrency: currency, timezone: str(60), schemaVersion: oneOf(1), dateFormat: optional(oneOf('auto', 'mdy', 'dmy', 'iso', 'mdy-num', 'dmy-num')),
+      distinctMerchants: optional(v => Array.isArray(v) && v.length <= 200 && v.every(str(2000))),
+    },
   },
   dashboard: {
     prefix: 'DASHBOARD', deletable: false,

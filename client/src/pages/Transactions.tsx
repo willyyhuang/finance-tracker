@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Download, ListChecks, Pencil, Search, Trash2, Upload } from 'lucide-react';
+import { Download, ListChecks, Pencil, Search, Trash2, TriangleAlert, Upload } from 'lucide-react';
 import { useStore } from '../data/store';
 import { SORT_OPTIONS, SortKey, compareBy, matchesSearch, sortsByDate } from '../lib/browse';
 import { exportCsv } from '../lib/csv';
+import { merchantsOf, similarGroups } from '../lib/merchants';
 import { formatMoney } from '../lib/money';
 import { isIncomplete } from '../lib/review';
 import { totalCashback, totals } from '../lib/stats';
@@ -11,6 +12,7 @@ import { BulkDeleteDialog } from '../ui/BulkDeleteDialog';
 import { BulkEditDialog } from '../ui/BulkEditDialog';
 import { Empty, Modal, PageHeader, Segmented } from '../ui/controls';
 import { download } from '../ui/download';
+import { MerchantReview } from '../ui/MerchantReview';
 import { SearchSelect } from '../ui/SearchSelect';
 import { TransactionForm } from '../ui/TransactionForm';
 import { TransactionList, monthHeading } from '../ui/TransactionList';
@@ -34,6 +36,7 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
   const [bulkEditing, setBulkEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [sort, setSort] = useState<SortKey>('newest');
+  const [reviewing, setReviewing] = useState(false);
 
   const names = new Map(data.categories.map(c => [c.id, c.name]));
   const all = [...data.transactions, ...data.incomplete];
@@ -51,6 +54,7 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
   const shown = matches.slice(0, limit);
   const groupOf = (t: Transaction) => t.missing ? FIX : sortsByDate(sort) ? t.date.slice(0, 7) : SORTED;
   const headingOf = (group: string) => group === SORTED ? SORT_OPTIONS.find(([key]) => key === sort)![1] : monthHeading(group);
+  const lookAlikes = similarGroups(merchantsOf(all), data.settings?.distinctMerchants);
   const groups = [...new Set(shown.map(groupOf))];
   const complete = matches.filter(t => !isIncomplete(t));
   const { income, expense } = totals(complete);
@@ -112,6 +116,12 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
       </p>
       </div>
 
+      {!!lookAlikes.length && (
+        <button type="button" className="notice" onClick={() => setReviewing(true)}>
+          <TriangleAlert size={15} /> {lookAlikes.length} {lookAlikes.length === 1 ? 'set of merchant names looks' : 'sets of merchant names look'} alike. Review
+        </button>
+      )}
+
       {!matches.length && (
         <div className="card">
           <Empty title={all.length ? 'No matches' : 'No transactions yet'}>
@@ -154,6 +164,7 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
       )}
       {bulkEditing && <BulkEditDialog transactions={picked} onDone={finishBulk} onClose={() => setBulkEditing(false)} />}
       {deleting && <BulkDeleteDialog transactions={picked} onDone={finishBulk} onClose={() => setDeleting(false)} />}
+      {reviewing && <MerchantReview groups={lookAlikes} onClose={() => setReviewing(false)} />}
 
       {selected && (
         <Modal title="Edit transaction" onClose={() => setSelected(null)}>

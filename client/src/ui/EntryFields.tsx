@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../data/store';
 import { formatMoney, parseNumber, toInput, toMinor } from '../lib/money';
+import { merchantsOf, suggestMerchant } from '../lib/merchants';
 import { cashbackOf, lastAtMerchant } from '../lib/stats';
 import type { Entry, EntryType } from '../lib/types';
 import { CategoryPicker } from './CategoryPicker';
@@ -47,7 +48,8 @@ export function EntryFields({ draft, set, categories, categoryId, foreign, badRa
   autoFocus?: boolean;
 }) {
   const { data, baseCurrency } = useStore();
-  const sources = [...new Set(data.transactions.map(t => t.source).filter(Boolean))].slice(0, 200);
+  const merchants = merchantsOf(data.transactions);
+  const suggestion = suggestMerchant(draft.source, merchants);
   return (
     <>
       <Segmented label="Type" value={draft.type} options={TYPE_OPTIONS} onChange={type => set({ type })} />
@@ -65,9 +67,12 @@ export function EntryFields({ draft, set, categories, categoryId, foreign, badRa
         <CategoryPicker key={draft.type} type={draft.type} value={categoryId} categories={categories} onChange={id => set({ categoryId: id })} />
         <Field label={draft.type === 'income' ? 'Payer' : 'Merchant'}>
           <input list="sources" maxLength={200} value={draft.source} onChange={e => set({ source: e.target.value })} />
-          <datalist id="sources">{sources.map(s => <option key={s} value={s} />)}</datalist>
+          <datalist id="sources">{merchants.slice(0, 200).map(m => <option key={m.name} value={m.name} />)}</datalist>
         </Field>
       </div>
+      {suggestion && (
+        <p className="hint">Did you mean <button type="button" className="more" onClick={() => set({ source: suggestion })}>{suggestion}</button>?</p>
+      )}
       {draft.type === 'expense' && (
         <>
           <Field label="Cashback % (optional)">

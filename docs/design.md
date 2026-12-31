@@ -68,7 +68,7 @@ One table. Every item has `PK = USER#<cognito sub>`.
 
 **Budget:** `amount`, a monthly limit in the base currency
 
-**Settings:** `baseCurrency`, `timezone`, `dateFormat`, `schemaVersion`. Lock the base currency once transactions exist.
+**Settings:** `baseCurrency`, `timezone`, `dateFormat`, `distinctMerchants` (look-alike names the user chose to keep apart), `schemaVersion`. Lock the base currency once transactions exist.
 
 **Dashboard:** `version`, `widgets[]`, where each widget has `id`, `type`, `size` (`quarter`, `half` or `full`) and `config`. Array order is display order.
 
