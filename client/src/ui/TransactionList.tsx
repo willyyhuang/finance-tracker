@@ -1,14 +1,14 @@
 import { Check, Repeat, TriangleAlert } from 'lucide-react';
 import { useStore } from '../data/store';
-import { formatDay, formatMonth } from '../lib/dates';
+import { formatDate, formatDay, formatMonth } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { describeMissing } from '../lib/review';
 import { cashbackOf } from '../lib/stats';
 import type { Transaction } from '../lib/types';
 import { Money } from './controls';
 
-export function TransactionList({ transactions, onSelect, checked }: {
-  transactions: Transaction[]; onSelect?: (t: Transaction) => void; checked?: Set<string>;
+export function TransactionList({ transactions, onSelect, checked, fullDate }: {
+  transactions: Transaction[]; onSelect?: (t: Transaction) => void; checked?: Set<string>; fullDate?: boolean;
 }) {
   const { data, baseCurrency } = useStore();
   const categories = new Map(data.categories.map(c => [c.id, c]));
@@ -31,7 +31,7 @@ export function TransactionList({ transactions, onSelect, checked }: {
                 <span className="truncate">{t.source || category?.name || 'Unknown'}</span>
                 {t.missing && <small className="flag"><TriangleAlert size={12} /> {describeMissing(t.missing)}</small>}
                 <small className="truncate">
-                  {category?.name} · {t.date ? formatDay(t.date) : 'No date'}{t.note ? ` · ${t.note}` : ''}
+                  {category?.name} · {t.date ? (fullDate ? formatDate : formatDay)(t.date) : 'No date'}{t.note ? ` · ${t.note}` : ''}
                   {t.id.startsWith('r_') && <Repeat size={11} aria-label="Recurring" />}
                 </small>
               </span>

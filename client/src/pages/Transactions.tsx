@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Download, ListChecks, Pencil, Search, Trash2, Upload } from 'lucide-react';
 import { useStore } from '../data/store';
-import { matchesSearch } from '../lib/browse';
+import { SORT_OPTIONS, SortKey, compareBy, matchesSearch, sortsByDate } from '../lib/browse';
 import { exportCsv } from '../lib/csv';
 import { formatMoney } from '../lib/money';
 import { isIncomplete } from '../lib/review';
-import { newestFirst, totalCashback, totals } from '../lib/stats';
+import { totalCashback, totals } from '../lib/stats';
 import type { EntryType, Transaction } from '../lib/types';
 import { BulkDeleteDialog } from '../ui/BulkDeleteDialog';
 import { BulkEditDialog } from '../ui/BulkEditDialog';
@@ -18,6 +18,7 @@ import { ImportDialog } from './ImportDialog';
 
 const PAGE = 200;
 const FIX = 'fix';
+const SORTED = 'sorted';
 
 export function Transactions({ initialCategory = '' }: { initialCategory?: string }) {
   const { data, baseCurrency, today } = useStore();
@@ -32,6 +33,7 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
   const [checked, setChecked] = useState<Set<string> | null>(null);
   const [bulkEditing, setBulkEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [sort, setSort] = useState<SortKey>('newest');
 
   const names = new Map(data.categories.map(c => [c.id, c.name]));
   const all = [...data.transactions, ...data.incomplete];
@@ -39,14 +41,16 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
   const years = [...new Set([...dates.map(d => d.slice(0, 4)), ...(year ? [year] : [])])].sort().reverse();
   const allMonths = [...new Set([...dates.map(d => d.slice(0, 7)), ...(month ? [month] : [])])]
     .filter(m => m.startsWith(year)).sort().reverse();
+  const compare = compareBy(sort, id => names.get(id) ?? '');
   const matches = all.filter(t =>
     (type === 'all' || t.type === type)
     && (!category || t.categoryId === category)
     && t.date.startsWith(month || year)
     && matchesSearch(t, search, category ? undefined : names.get(t.categoryId)))
-    .sort((a, b) => Number(!!b.missing) - Number(!!a.missing) || newestFirst(a, b));
+    .sort((a, b) => Number(!!b.missing) - Number(!!a.missing) || compare(a, b));
   const shown = matches.slice(0, limit);
-  const groupOf = (t: Transaction) => t.missing ? FIX : t.date.slice(0, 7);
+  const groupOf = (t: Transaction) => t.missing ? FIX : sortsByDate(sort) ? t.date.slice(0, 7) : SORTED;
+  const headingOf = (group: string) => group === SORTED ? SORT_OPTIONS.find(([key]) => key === sort)![1] : monthHeading(group);
   const groups = [...new Set(shown.map(groupOf))];
   const complete = matches.filter(t => !isIncomplete(t));
   const { income, expense } = totals(complete);
@@ -97,6 +101,9 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
           <option value="">All months</option>
           {allMonths.map(m => <option key={m} value={m}>{monthHeading(m)}</option>)}
         </select>
+        <select aria-label="Sort by" value={sort} onChange={e => setSort(e.target.value as SortKey)}>
+          {SORT_OPTIONS.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
+        </select>
       </div>
 
       <p className="summary-line">
@@ -117,13 +124,13 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
         return (
           <section key={group} className="month">
             <div className="row between">
-              <h2 className={group === FIX ? 'flag' : undefined}>{group === FIX ? `Needs fixing (${rows.length})` : monthHeading(group)}</h2>
+              <h2 className={group === FIX ? 'flag' : undefined}>{group === FIX ? `Needs fixing (${rows.length})` : headingOf(group)}</h2>
               {checked && <button type="button" className="more" onClick={() => toggle(rows.map(t => t.id))}>
                 {rows.every(t => checked.has(t.id)) ? 'Clear group' : 'Select group'}
               </button>}
             </div>
             <div className="card flush">
-              <TransactionList transactions={rows} checked={checked ?? undefined}
+              <TransactionList transactions={rows} checked={checked ?? undefined} fullDate={group === SORTED}
                 onSelect={checked ? t => toggle([t.id]) : setSelected} />
             </div>
           </section>
