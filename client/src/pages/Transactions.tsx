@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Download, ListChecks, Pencil, Search, Upload } from 'lucide-react';
 import { useStore } from '../data/store';
+import { matchesSearch } from '../lib/browse';
 import { exportCsv } from '../lib/csv';
 import { formatMoney } from '../lib/money';
 import { isIncomplete } from '../lib/review';
@@ -31,7 +32,6 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
   const [bulkEditing, setBulkEditing] = useState(false);
 
   const names = new Map(data.categories.map(c => [c.id, c.name]));
-  const needle = search.trim().toLowerCase();
   const all = [...data.transactions, ...data.incomplete];
   const dates = all.map(t => t.date).filter(Boolean);
   const years = [...new Set([...dates.map(d => d.slice(0, 4)), ...(year ? [year] : [])])].sort().reverse();
@@ -41,7 +41,7 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
     (type === 'all' || t.type === type)
     && (!category || t.categoryId === category)
     && t.date.startsWith(month || year)
-    && (!needle || `${t.source ?? ''} ${t.note ?? ''} ${names.get(t.categoryId) ?? ''}`.toLowerCase().includes(needle)))
+    && matchesSearch(t, search, category ? undefined : names.get(t.categoryId)))
     .sort((a, b) => Number(!!b.missing) - Number(!!a.missing) || newestFirst(a, b));
   const shown = matches.slice(0, limit);
   const groupOf = (t: Transaction) => t.missing ? FIX : t.date.slice(0, 7);
