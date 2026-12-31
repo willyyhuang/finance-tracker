@@ -249,6 +249,17 @@ kbd { font: 500 0.7rem ui-monospace, monospace; border: 1px solid currentColor; 
 .feedback-card { position: absolute; top: calc(100% + 8px); right: 0; z-index: 8; display: flex; flex-direction: column; gap: 0.6rem; width: 16rem; padding: 1rem; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 12px 30px rgb(0 0 0 / 0.18); animation: rise 0.14s ease-out; }
 .feedback-card p { font-size: 0.85rem; color: var(--muted); }
 .feedback-card .button.primary { gap: 0.4rem; }
+.period { position: relative; }
+.period-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; width: 100%; min-width: 9rem; height: 2.5rem; padding: 0 0.75rem; white-space: nowrap; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.period-button[aria-expanded="true"] { border-color: var(--accent); }
+.period-card { position: absolute; top: calc(100% + 6px); z-index: 8; display: flex; flex-direction: column; gap: 0.75rem; width: 17rem; padding: 0.8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 12px 30px rgb(0 0 0 / 0.18); animation: rise 0.14s ease-out; }
+.period-card.start { left: 0; }
+.period-card.center { left: 50%; translate: -50%; }
+.period-card.end { right: 0; }
+.period-months { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3rem; }
+.period-months button { height: 2.25rem; font-size: 0.85rem; border: 0; border-radius: 8px; background: var(--soft); }
+.period-months button:disabled { opacity: 0.35; }
+.period-months button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .category-row { display: flex; align-items: center; }
 .category-row .list-row { flex: 1; min-width: 0; }
 .view-link { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.35rem; flex: none; min-width: 3.5rem; padding: 0.65rem 0.75rem; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; border-radius: 10px; }
@@ -378,7 +389,7 @@ details.warning { display: block; }
   .breakdown { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .breakdown .donut-wrap { width: 10rem; }
   .breakdown .keyed { width: 100%; }
-  .filters > select { flex: 1; }
+  .filters > select, .filters > .period { flex: 1; }
   .search-select { width: 100%; }
   .sticky-head { display: contents; }
   .sticky-head .page-header { position: sticky; top: 0; z-index: 4; margin: -1.25rem -1rem 0.75rem; padding: 1.25rem 1rem 0.75rem; background: var(--bg); }

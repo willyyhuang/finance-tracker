@@ -13,6 +13,7 @@ import { BulkEditDialog } from '../ui/BulkEditDialog';
 import { Empty, Modal, PageHeader, Segmented } from '../ui/controls';
 import { download } from '../ui/download';
 import { MerchantReview } from '../ui/MerchantReview';
+import { PeriodPicker } from '../ui/PeriodPicker';
 import { SearchSelect } from '../ui/SearchSelect';
 import { TransactionForm } from '../ui/TransactionForm';
 import { TransactionList, monthHeading } from '../ui/TransactionList';
@@ -27,8 +28,7 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
   const [search, setSearch] = useState('');
   const [type, setType] = useState<EntryType | 'all'>('all');
   const [category, setCategory] = useState(initialCategory);
-  const [year, setYear] = useState('');
-  const [month, setMonth] = useState('');
+  const [period, setPeriod] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const [selected, setSelected] = useState<Transaction | null>(null);
   const [importing, setImporting] = useState(false);
@@ -46,14 +46,11 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
   const names = new Map(data.categories.map(c => [c.id, c.name]));
   const all = [...data.transactions, ...data.incomplete];
   const dates = all.map(t => t.date).filter(Boolean);
-  const years = [...new Set([...dates.map(d => d.slice(0, 4)), ...(year ? [year] : [])])].sort().reverse();
-  const allMonths = [...new Set([...dates.map(d => d.slice(0, 7)), ...(month ? [month] : [])])]
-    .filter(m => m.startsWith(year)).sort().reverse();
   const compare = compareBy(sort, id => names.get(id) ?? '');
   const matches = all.filter(t =>
     (type === 'all' || t.type === type)
     && (!category || t.categoryId === category)
-    && t.date.startsWith(month || year)
+    && t.date.startsWith(period)
     && matchesSearch(t, query, category ? undefined : names.get(t.categoryId)))
     .sort((a, b) => Number(!!b.missing) - Number(!!a.missing) || compare(a, b));
   const shown = matches.slice(0, limit);
@@ -101,14 +98,7 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
         <div className="search"><Search size={16} /><input type="search" placeholder="Search" aria-label="Search" value={search} onChange={e => setSearch(e.target.value)} /></div>
         <Segmented label="Type" value={type} options={[['all', 'All'], ['expense', 'Expenses'], ['income', 'Income']]} onChange={setType} />
         <SearchSelect label="Category filter" allLabel="All categories" options={categoryOptions} value={category} onChange={setCategory} />
-        <select aria-label="Year filter" value={year} onChange={e => { setYear(e.target.value); setMonth(''); }}>
-          <option value="">All years</option>
-          {years.map(y => <option key={y}>{y}</option>)}
-        </select>
-        <select aria-label="Month filter" value={month} onChange={e => setMonth(e.target.value)}>
-          <option value="">All months</option>
-          {allMonths.map(m => <option key={m} value={m}>{monthHeading(m)}</option>)}
-        </select>
+        <PeriodPicker value={period} dates={dates} onChange={setPeriod} />
         <select aria-label="Sort by" value={sort} onChange={e => setSort(e.target.value as SortKey)}>
           {SORT_OPTIONS.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
         </select>

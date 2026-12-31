@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ExternalLink, Lightbulb } from 'lucide-react';
+import { useDismiss } from './useDismiss';
 
 const ISSUES_URL = 'https://github.com/willyyhuang/finance-tracker/issues/new';
 
@@ -11,14 +12,8 @@ export function FeedbackPopover() {
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: PointerEvent) => !container.current?.contains(e.target as Node) && setOpen(false);
-    const escape = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    addEventListener('pointerdown', outside);
-    addEventListener('keydown', escape);
-    return () => { removeEventListener('pointerdown', outside); removeEventListener('keydown', escape); };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(container, open, close);
 
   return (
     <div className="feedback" ref={container}>
