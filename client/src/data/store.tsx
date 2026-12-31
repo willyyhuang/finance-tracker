@@ -48,9 +48,9 @@ function useStoreValue(api: Api) {
     setTimeout(() => setToasts(list => list.filter(t => t.id !== id)), isError ? 6000 : 2500);
   }, []);
 
-  const merge = useCallback((items: RawItem[], removed?: string) => client.setQueryData<RawItem[]>(KEY, old => {
+  const merge = useCallback((items: RawItem[], removed: string[] = []) => client.setQueryData<RawItem[]>(KEY, old => {
     const next = new Map((old ?? []).map(i => [i.SK, i]));
-    if (removed) next.delete(removed);
+    for (const key of removed) next.delete(key);
     for (const item of items) next.set(item.SK, item);
     return [...next.values()];
   }), [client]);
@@ -75,7 +75,7 @@ function useStoreValue(api: Api) {
   const remove = useCallback(async (kind: Kind, id: string, message?: string) => {
     const done = await attempt(async () => { await api.remove(kind, id); return true; });
     if (!done) return false;
-    merge([], `${PREFIXES[kind]}${id}`);
+    merge([], [`${PREFIXES[kind]}${id}`]);
     if (message) notify(message);
     return true;
   }, [api, attempt, merge, notify]);
@@ -91,23 +91,34 @@ function useStoreValue(api: Api) {
     return created;
   }, [api, attempt, merge]);
 
-  const saveTransactions = useCallback(async (rows: Transaction[], onProgress: (done: number) => void) => {
+  const inBatches = useCallback(async <T,>(
+    ids: string[], run: (index: number) => Promise<T>, apply: (done: { id: string; value: T }[]) => void,
+    onProgress: (done: number) => void, verb: string,
+  ) => {
     const failed: string[] = [];
-    for (let i = 0; i < rows.length; i += EDIT_BATCH) {
-      const batch = rows.slice(i, i + EDIT_BATCH);
-      const pause = i + EDIT_BATCH < rows.length && new Promise(resolve => setTimeout(resolve, EDIT_BATCH_MS));
-      const results = await Promise.allSettled(batch.map(row => api.put('tx', row)));
-      merge(results.flatMap(r => r.status === 'fulfilled' ? [r.value] : []));
-      failed.push(...batch.filter((_, n) => results[n].status === 'rejected').map(row => row.id));
+    for (let i = 0; i < ids.length; i += EDIT_BATCH) {
+      const batch = ids.slice(i, i + EDIT_BATCH);
+      const pause = i + EDIT_BATCH < ids.length && new Promise(resolve => setTimeout(resolve, EDIT_BATCH_MS));
+      const results = await Promise.allSettled(batch.map((_, n) => run(i + n)));
+      apply(results.flatMap((r, n) => r.status === 'fulfilled' ? [{ id: batch[n], value: r.value }] : []));
+      failed.push(...batch.filter((_, n) => results[n].status === 'rejected'));
       onProgress(i + batch.length);
       await pause;
     }
     if (failed.length) await client.invalidateQueries({ queryKey: KEY });
-    const saved = rows.length - failed.length;
-    if (saved) notify(`Updated ${saved} ${saved === 1 ? 'entry' : 'entries'}`);
-    if (failed.length) notify(`${failed.length} could not be saved. They are still selected.`, true);
+    const done = ids.length - failed.length;
+    if (done) notify(`${verb} ${done} ${done === 1 ? 'entry' : 'entries'}`);
+    if (failed.length) notify(`${failed.length} failed. Please try them again.`, true);
     return failed;
-  }, [api, client, merge, notify]);
+  }, [client, notify]);
+
+  const saveTransactions = useCallback((rows: Transaction[], onProgress: (done: number) => void) => inBatches(
+    rows.map(row => row.id), i => api.put('tx', rows[i]), done => merge(done.map(d => d.value)), onProgress, 'Updated',
+  ), [api, inBatches, merge]);
+
+  const deleteTransactions = useCallback((ids: string[], onProgress: (done: number) => void) => inBatches(
+    ids, i => api.remove('tx', ids[i]), done => merge([], done.map(d => `${PREFIXES.tx}${d.id}`)), onProgress, 'Deleted',
+  ), [api, inBatches, merge]);
 
   const setUp = useCallback(async (baseCurrency: string, timezone: string) => {
     if (!data.categories.length) {
@@ -122,7 +133,7 @@ function useStoreValue(api: Api) {
 
   return {
     api, isAdmin, data, query, toasts, today: currentDate, baseCurrency: data.settings?.baseCurrency ?? 'USD',
-    notify, save, remove, importTransactions, saveTransactions, setUp, put: api.put, merge,
+    notify, save, remove, importTransactions, saveTransactions, deleteTransactions, setUp, put: api.put, merge,
   };
 }
 

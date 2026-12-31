@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, ListChecks, Pencil, Search, Upload } from 'lucide-react';
+import { Download, ListChecks, Pencil, Search, Trash2, Upload } from 'lucide-react';
 import { useStore } from '../data/store';
 import { matchesSearch } from '../lib/browse';
 import { exportCsv } from '../lib/csv';
@@ -7,6 +7,7 @@ import { formatMoney } from '../lib/money';
 import { isIncomplete } from '../lib/review';
 import { newestFirst, totalCashback, totals } from '../lib/stats';
 import type { EntryType, Transaction } from '../lib/types';
+import { BulkDeleteDialog } from '../ui/BulkDeleteDialog';
 import { BulkEditDialog } from '../ui/BulkEditDialog';
 import { Empty, Modal, PageHeader, Segmented } from '../ui/controls';
 import { download } from '../ui/download';
@@ -30,6 +31,7 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
   const [importing, setImporting] = useState(false);
   const [checked, setChecked] = useState<Set<string> | null>(null);
   const [bulkEditing, setBulkEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const names = new Map(data.categories.map(c => [c.id, c.name]));
   const all = [...data.transactions, ...data.incomplete];
@@ -63,8 +65,9 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
     return next;
   });
 
-  function finishBulkEdit(failedIds: string[]) {
+  function finishBulk(failedIds: string[]) {
     setBulkEditing(false);
+    setDeleting(false);
     setChecked(failedIds.length ? new Set(failedIds) : null);
   }
 
@@ -137,9 +140,13 @@ export function Transactions({ initialCategory = '' }: { initialCategory?: strin
           <button type="button" className="button primary" disabled={!picked.length} onClick={() => setBulkEditing(true)}>
             <Pencil size={15} /> Edit
           </button>
+          <button type="button" className="button danger" disabled={!picked.length} onClick={() => setDeleting(true)}>
+            <Trash2 size={15} /> Delete
+          </button>
         </div>
       )}
-      {bulkEditing && <BulkEditDialog transactions={picked} onDone={finishBulkEdit} onClose={() => setBulkEditing(false)} />}
+      {bulkEditing && <BulkEditDialog transactions={picked} onDone={finishBulk} onClose={() => setBulkEditing(false)} />}
+      {deleting && <BulkDeleteDialog transactions={picked} onDone={finishBulk} onClose={() => setDeleting(false)} />}
 
       {selected && (
         <Modal title="Edit transaction" onClose={() => setSelected(null)}>

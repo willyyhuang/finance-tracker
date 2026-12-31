@@ -251,7 +251,9 @@ kbd { font: 500 0.7rem ui-monospace, monospace; border: 1px solid currentColor; 
 .list-row[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .list-row[aria-pressed="true"] .checkbox { background: var(--accent); border-color: var(--accent); }
 .select-bar { position: sticky; bottom: 1rem; z-index: 4; display: flex; align-items: center; gap: 1rem; padding: 0.6rem 0.7rem 0.6rem 1.1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 12px 30px rgb(0 0 0 / 0.16); }
-.select-bar .button { margin-left: auto; }
+.select-bar .button.primary { margin-left: auto; }
+.button.destructive { background: var(--negative); border-color: var(--negative); color: var(--on-accent); }
+.button.destructive:hover:not(:disabled) { background: var(--negative); opacity: 0.9; }
 .select-bar .more { align-self: center; }
 .month h2 { color: var(--muted); margin: 0 0 0.5rem 0.25rem; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 2.25rem 1rem; text-align: center; color: var(--muted); }
@@ -341,7 +343,8 @@ details.warning { display: block; }
   .content { padding: 1.25rem 1rem 9rem; }
   .fab { display: grid; place-items: center; position: fixed; right: 1rem; bottom: calc(4.75rem + env(safe-area-inset-bottom)); width: 3.4rem; height: 3.4rem; border: 0; border-radius: 18px; background: var(--accent); color: var(--on-accent); box-shadow: 0 10px 24px rgb(79 70 229 / 0.35); z-index: 5; }
   .toasts { bottom: 5.5rem; }
-  .select-bar { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+  .select-bar { bottom: calc(4.5rem + env(safe-area-inset-bottom)); flex-wrap: wrap; gap: 0.6rem; padding-left: 0.8rem; white-space: nowrap; }
+  .select-bar .button { padding-inline: 0.65rem; }
   .layout:has(.select-bar) .fab { display: none; }
   .stat { padding: 0.85rem; }
   .overview .row { width: 100%; gap: 0.35rem; }

@@ -126,6 +126,7 @@ From now on, sign in with your passkey only. Cognito requires passwords to stay 
 | See a category's transactions | **Categories**, then the number next to it |
 | Change how dates look | **Settings**, then **Date format** |
 | Save toward a goal | In **Customize**, add **Savings goals**, then **New goal** and **Add money** |
+| Delete many entries | **Transactions**, then **Select**, tick entries and choose **Delete** |
 | Set a budget | **Categories**, then select an expense category |
 | Repeat an entry | **Recurring**, then **New** |
 | Import a CSV | **Transactions**, then **Import** |
