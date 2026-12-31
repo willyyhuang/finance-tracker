@@ -6,6 +6,7 @@ import { ulid } from '../lib/id';
 import { COLUMNS, MEDIUM_UNITS, WIDE_UNITS, fillRows } from '../lib/layout';
 import type { Dashboard as Layout, Range, Widget, WidgetSize } from '../lib/types';
 import { Dot, PageHeader, Segmented, TYPE_OPTIONS } from '../ui/controls';
+import { FeedbackPopover } from '../ui/Feedback';
 import { DEFAULT_WIDGETS, WIDGETS } from './widgets';
 
 const RANGES: [Range, string][] = [
@@ -69,9 +70,12 @@ export function Dashboard() {
               <button className="button" onClick={() => setDraft(null)}>Cancel</button>
               <button className="button primary" onClick={finish} disabled={saving}><Check size={16} /> Done</button>
             </>
-          : <button className="icon-button bordered" aria-label="Customize dashboard" title="Customize dashboard" onClick={() => setDraft(widgets)}>
-              <SlidersHorizontal size={17} />
-            </button>}
+          : <div className="header-tools">
+              <FeedbackPopover />
+              <button className="icon-button bordered" aria-label="Customize dashboard" title="Customize dashboard" onClick={() => setDraft(widgets)}>
+                <SlidersHorizontal size={17} />
+              </button>
+            </div>}
       </PageHeader>
 
       {!!data.incomplete.length && (

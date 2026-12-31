@@ -146,6 +146,9 @@ The person whose email is `adminEmail` in `infra/config.ts` gets an **Admin** pa
 
 After deploying this page for the first time, sign out and back in to see it. All users share your AWS account and bill, and you can read their data in that account.
 
+## Feedback
+Have a feature request or found a bug? [Open a GitHub issue](https://github.com/willyyhuang/finance-tracker/issues/new). Issues are public, so leave out money details.
+
 ## Update
 ```sh
 git pull

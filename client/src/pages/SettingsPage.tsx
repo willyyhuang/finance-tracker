@@ -5,6 +5,7 @@ import { exportCsv } from '../lib/csv';
 import { dateExample } from '../lib/dates';
 import type { DateFormat, Settings } from '../lib/types';
 import { CurrencySelect, Field, PageHeader } from '../ui/controls';
+import { FeedbackLink } from '../ui/Feedback';
 import { download } from '../ui/download';
 
 const DATE_FORMATS: [DateFormat, string][] = [
@@ -58,6 +59,10 @@ export function SettingsPage({ onSignOut }: { onSignOut: () => void }) {
             <Download size={16} /> Everything (JSON)
           </button>
         </div>
+      </section>
+      <section className="card stack narrow">
+        <h2>Feedback</h2>
+        <p className="muted">Have a feature request or found a bug? <FeedbackLink /></p>
       </section>
       <section className="card stack narrow">
         <h2>Account</h2>
